@@ -23,3 +23,37 @@ data class JoinClassroomRequest(
 data class JoinClassroomResponse(
     val classroomId: String,
 )
+
+@Serializable
+data class ClassroomSummary(
+    val id: String,
+    val name: String,
+    val courseCode: String,
+    val lecturerName: String,
+    val liveSessionId: String? = null,
+) {
+    val isLive: Boolean get() = !liveSessionId.isNullOrBlank()
+}
+
+@Serializable
+data class ClassroomSessionItem(
+    val id: String,
+    val title: String,
+    val status: String,
+    val startedAt: String,
+    val endedAt: String? = null,
+)
+
+@Serializable
+data class ClassroomDetail(
+    val id: String,
+    val name: String,
+    val courseCode: String = "",
+    val joinCode: String,
+    val lecturerName: String,
+    val memberCount: Int,
+    val liveSessionId: String? = null,
+    val sessions: List<ClassroomSessionItem> = emptyList(),
+) {
+    val isLive: Boolean get() = !liveSessionId.isNullOrBlank()
+}
