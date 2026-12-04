@@ -1,37 +1,26 @@
 package com.unmute.app.ui.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.unmute.app.data.repository.CurrentUserStore
-import com.unmute.app.ui.auth.AccountStatusCard
 import com.unmute.app.ui.auth.LoginScreen
 import com.unmute.app.ui.auth.RegisterScreen
 import com.unmute.app.ui.caption.CaptionLiveScreen
+import com.unmute.app.ui.classroom.ClassroomDetailScreen
 import com.unmute.app.ui.classroom.CreateClassroomScreen
 import com.unmute.app.ui.classroom.JoinClassroomScreen
+import com.unmute.app.ui.home.HomeScreen
 import com.unmute.app.ui.notes.LectureNotesScreen
 import com.unmute.app.ui.speechtest.SpeechTestScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object DevMenuRoute
+data object HomeRoute
+
+@Serializable
+data class ClassroomDetailRoute(val classroomId: String)
 
 @Serializable
 data class CaptionLiveRoute(val sessionId: String)
@@ -57,14 +46,32 @@ data object JoinClassroomRoute
 @Composable
 fun UnmuteNavHost() {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = DevMenuRoute) {
-        composable<DevMenuRoute> {
-            DevMenuScreen(
-                onSpeechTest = { navController.navigate(SpeechTestRoute) },
-                onStudent = { navController.navigate(CaptionLiveRoute("test")) },
+    NavHost(navController = navController, startDestination = HomeRoute) {
+        composable<HomeRoute> {
+            HomeScreen(
                 onLogin = { navController.navigate(LoginRoute) },
                 onCreateClassroom = { navController.navigate(CreateClassroomRoute) },
                 onJoinClassroom = { navController.navigate(JoinClassroomRoute) },
+                onOpenClassroom = { classroomId ->
+                    navController.navigate(ClassroomDetailRoute(classroomId))
+                },
+            )
+        }
+        composable<ClassroomDetailRoute> { entry ->
+            val route = entry.toRoute<ClassroomDetailRoute>()
+            ClassroomDetailScreen(
+                classroomId = route.classroomId,
+                onBack = { navController.popBackStack() },
+                onStartSession = { _, _ ->
+                    // Di branch #13 nanti Christa arahkan ke layar sesi dosen sungguhan
+                    navController.navigate(SpeechTestRoute)
+                },
+                onJoinLiveSession = { sessionId ->
+                    navController.navigate(CaptionLiveRoute(sessionId))
+                },
+                onOpenNotes = { sessionId ->
+                    navController.navigate(LectureNotesRoute(sessionId))
+                },
             )
         }
         composable<CaptionLiveRoute> { entry ->
@@ -92,14 +99,14 @@ fun UnmuteNavHost() {
         composable<LoginRoute> {
             LoginScreen(
                 onBack = { navController.popBackStack() },
-                onLoggedIn = { navController.popBackStack<DevMenuRoute>(inclusive = false) },
+                onLoggedIn = { navController.popBackStack<HomeRoute>(inclusive = false) },
                 onOpenRegister = { navController.navigate(RegisterRoute) },
             )
         }
         composable<RegisterRoute> {
             RegisterScreen(
                 onBack = { navController.popBackStack() },
-                onRegistered = { navController.popBackStack<DevMenuRoute>(inclusive = false) },
+                onRegistered = { navController.popBackStack<HomeRoute>(inclusive = false) },
             )
         }
         composable<CreateClassroomRoute> {
@@ -108,34 +115,5 @@ fun UnmuteNavHost() {
         composable<JoinClassroomRoute> {
             JoinClassroomScreen(onBack = { navController.popBackStack() })
         }
-    }
-}
-
-@Composable
-private fun DevMenuScreen(
-    onSpeechTest: () -> Unit,
-    onStudent: () -> Unit,
-    onLogin: () -> Unit = {},
-    onCreateClassroom: () -> Unit = {},
-    onJoinClassroom: () -> Unit = {},
-) {
-    val profile by CurrentUserStore.profile.collectAsStateWithLifecycle()
-
-    Column(
-        Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("Unmute (mode tes)", style = MaterialTheme.typography.headlineSmall)
-        AccountStatusCard(onLogin = onLogin)
-        if (profile?.isLecturer == true) {
-            Button(onClick = onCreateClassroom, modifier = Modifier.fillMaxWidth()) { Text("Buat Kelas") }
-        } else if (profile != null) {
-            Button(onClick = onJoinClassroom, modifier = Modifier.fillMaxWidth()) { Text("Gabung Kelas") }
-        }
-        Button(onClick = onSpeechTest, modifier = Modifier.fillMaxWidth()) { Text("Tes Pengenal Suara") }
-        OutlinedButton(onClick = onStudent, modifier = Modifier.fillMaxWidth()) { Text("Masuk sebagai Mahasiswa") }
     }
 }
