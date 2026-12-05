@@ -37,7 +37,10 @@ class CaptionRepository(
                     close(error)
                     return@addSnapshotListener
                 }
-                val session = snapshot?.takeIf { it.exists() }?.let {
+                if (snapshot == null || (!snapshot.exists() && snapshot.metadata.isFromCache)) {
+                    return@addSnapshotListener
+                }
+                val session = snapshot.takeIf { it.exists() }?.let {
                     LiveSession(
                         title = it.getString("title") ?: "",
                         status = it.getString("status") ?: "LIVE",

@@ -47,21 +47,37 @@ class CaptionLiveUiStateTest {
 
     @Test
     fun canSendFilledQuestion() {
-        assertTrue(CaptionLiveUiState(questionDraft = "Apa itu Compose?").canSendQuestion)
+        assertTrue(CaptionLiveUiState(phase = SessionPhase.LIVE, questionDraft = "Apa itu Compose?").canSendQuestion)
     }
 
     @Test
     fun cannotSendWhileSending() {
-        assertFalse(CaptionLiveUiState(questionDraft = "Halo", isSendingQuestion = true).canSendQuestion)
+        assertFalse(CaptionLiveUiState(phase = SessionPhase.LIVE, questionDraft = "Halo", isSendingQuestion = true).canSendQuestion)
     }
 
     @Test
     fun cannotSendAfterSessionEnded() {
-        assertFalse(CaptionLiveUiState(questionDraft = "Halo", isEnded = true).canSendQuestion)
+        assertFalse(CaptionLiveUiState(phase = SessionPhase.ENDED, questionDraft = "Halo").canSendQuestion)
+    }
+
+    @Test
+    fun cannotSendWhileSessionLoading() {
+        assertFalse(CaptionLiveUiState(questionDraft = "Halo").canSendQuestion)
+    }
+
+    @Test
+    fun cannotSendWhenSessionNotFound() {
+        assertFalse(CaptionLiveUiState(phase = SessionPhase.NOT_FOUND, questionDraft = "Halo").canSendQuestion)
+    }
+
+    @Test
+    fun subtitleJoinsClassroomAndCourseCode() {
+        assertEquals("Struktur Data · CS201", CaptionLiveUiState(classroomName = "Struktur Data", courseCode = "CS201").subtitle)
+        assertEquals("Struktur Data", CaptionLiveUiState(classroomName = "Struktur Data").subtitle)
     }
 
     @Test
     fun cannotSendTooLongQuestion() {
-        assertFalse(CaptionLiveUiState(questionDraft = "a".repeat(MAX_QUESTION_LENGTH + 1)).canSendQuestion)
+        assertFalse(CaptionLiveUiState(phase = SessionPhase.LIVE, questionDraft = "a".repeat(MAX_QUESTION_LENGTH + 1)).canSendQuestion)
     }
 }
