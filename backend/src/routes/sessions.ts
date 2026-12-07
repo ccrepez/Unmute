@@ -7,9 +7,17 @@ import { requireAuth, requireRole } from "../middleware/auth";
 
 const router = Router();
 
+function readText(value: unknown): string {
+  if (typeof value !== "string") {
+    return "";
+  }
+  return value.trim();
+}
+
 router.post("/sessions", requireAuth, requireRole(Role.DOSEN), async (req, res) => {
-  const classroomId = typeof req.body?.classroomId === "string" ? req.body.classroomId.trim() : "";
-  const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
+  const body = req.body || {};
+  const classroomId = readText(body.classroomId);
+  const title = readText(body.title);
 
   if (!classroomId || !title) {
     res.status(400).json({ data: null, message: "Kelas dan judul sesi wajib diisi" });

@@ -12,6 +12,7 @@ import com.unmute.app.ui.classroom.ClassroomDetailScreen
 import com.unmute.app.ui.classroom.CreateClassroomScreen
 import com.unmute.app.ui.classroom.JoinClassroomScreen
 import com.unmute.app.ui.home.HomeScreen
+import com.unmute.app.ui.lecturer.LecturerSessionScreen
 import com.unmute.app.ui.notes.LectureNotesScreen
 import com.unmute.app.ui.speechtest.SpeechTestScreen
 import kotlinx.serialization.Serializable
@@ -30,6 +31,9 @@ data class LectureNotesRoute(val sessionId: String)
 
 @Serializable
 data object SpeechTestRoute
+
+@Serializable
+data class LecturerSessionRoute(val classroomId: String, val classroomName: String)
 
 @Serializable
 data object LoginRoute
@@ -62,9 +66,8 @@ fun UnmuteNavHost() {
             ClassroomDetailScreen(
                 classroomId = route.classroomId,
                 onBack = { navController.popBackStack() },
-                onStartSession = { _, _ ->
-                    // Di branch #13 nanti Christa arahkan ke layar sesi dosen sungguhan
-                    navController.navigate(SpeechTestRoute)
+                onStartSession = { classroomId, classroomName ->
+                    navController.navigate(LecturerSessionRoute(classroomId, classroomName))
                 },
                 onJoinLiveSession = { sessionId ->
                     navController.navigate(CaptionLiveRoute(sessionId))
@@ -90,6 +93,14 @@ fun UnmuteNavHost() {
             val route = entry.toRoute<LectureNotesRoute>()
             LectureNotesScreen(
                 sessionId = route.sessionId,
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable<LecturerSessionRoute> { entry ->
+            val route = entry.toRoute<LecturerSessionRoute>()
+            LecturerSessionScreen(
+                classroomId = route.classroomId,
+                classroomName = route.classroomName,
                 onBack = { navController.popBackStack() },
             )
         }
