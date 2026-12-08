@@ -102,6 +102,11 @@ fun UnmuteNavHost() {
                 classroomId = route.classroomId,
                 classroomName = route.classroomName,
                 onBack = { navController.popBackStack() },
+                onOpenNotes = { sessionId ->
+                    navController.navigate(LectureNotesRoute(sessionId)) {
+                        popUpTo<LecturerSessionRoute> { inclusive = true }
+                    }
+                },
             )
         }
         composable<SpeechTestRoute> {
