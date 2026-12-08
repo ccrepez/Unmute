@@ -10,4 +10,5 @@ data class LiveSession(
     val title: String,
     val status: String,
     val classroomId: String,
+    val liveText: String = "",
 )

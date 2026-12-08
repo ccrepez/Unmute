@@ -65,7 +65,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -76,7 +79,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.unmute.app.data.model.Caption
 import com.unmute.app.ui.theme.ContrastYellow
 import com.unmute.app.ui.theme.LiveRed
 import com.unmute.app.ui.theme.UnmuteBorder
@@ -99,6 +101,7 @@ private data class CaptionPalette(
     val muted: Color,
     val accent: Color,
     val chipBorder: Color,
+    val liveText: Color,
 )
 
 private val LightPalette = CaptionPalette(
@@ -109,6 +112,7 @@ private val LightPalette = CaptionPalette(
     muted = UnmuteMuted,
     accent = UnmutePurple,
     chipBorder = UnmuteBorder,
+    liveText = UnmutePurple.copy(alpha = 0.55f),
 )
 
 private val ContrastPalette = CaptionPalette(
@@ -119,6 +123,7 @@ private val ContrastPalette = CaptionPalette(
     muted = Color(0xFFD6D6D6),
     accent = ContrastYellow,
     chipBorder = Color.White,
+    liveText = ContrastYellow,
 )
 
 @Composable
@@ -394,21 +399,21 @@ private fun CaptionCard(state: CaptionLiveUiState, palette: CaptionPalette) {
                 modifier = Modifier.align(Alignment.Center),
             )
 
-            state.error != null && state.captions.isEmpty() -> EmptyCaption(
+            state.error != null && state.paragraph.isEmpty -> EmptyCaption(
                 icon = Icons.Default.ErrorOutline,
                 title = "Caption gagal dimuat",
                 body = state.error,
                 palette = palette,
             )
 
-            state.captions.isEmpty() -> EmptyCaption(
+            state.paragraph.isEmpty -> EmptyCaption(
                 icon = Icons.Default.GraphicEq,
                 title = "Menunggu dosen mulai berbicara…",
                 body = "Caption akan muncul di sini begitu dosen mulai bicara.",
                 palette = palette,
             )
 
-            else -> CaptionParagraph(state.captions, state.fontSizeSp, palette)
+            else -> CaptionParagraph(state.paragraph, state.fontSizeSp, palette)
         }
     }
 }
@@ -439,10 +444,16 @@ private fun EmptyCaption(icon: ImageVector, title: String, body: String, palette
 }
 
 @Composable
-private fun CaptionParagraph(captions: List<Caption>, fontSizeSp: Int, palette: CaptionPalette) {
+private fun CaptionParagraph(paragraph: CaptionParagraphText, fontSizeSp: Int, palette: CaptionPalette) {
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
-    val paragraph = remember(captions) { captions.joinToString(" ") { it.text.trim() } }
+    val liveColor = palette.liveText
+    val text = remember(paragraph, liveColor) {
+        buildAnnotatedString {
+            append(paragraph.finalText)
+            withStyle(SpanStyle(color = liveColor)) { append(paragraph.liveText) }
+        }
+    }
     val isFollowing by remember { derivedStateOf { scrollState.value <= FOLLOW_THRESHOLD_PX } }
 
     LaunchedEffect(paragraph, fontSizeSp) {
@@ -459,7 +470,7 @@ private fun CaptionParagraph(captions: List<Caption>, fontSizeSp: Int, palette: 
             verticalArrangement = Arrangement.Bottom,
         ) {
             Text(
-                paragraph,
+                text,
                 color = palette.text,
                 fontSize = fontSizeSp.sp,
                 lineHeight = (fontSizeSp * 1.45).sp,

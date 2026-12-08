@@ -21,6 +21,7 @@ data class CaptionLiveUiState(
     val classroomName: String = "",
     val courseCode: String = "",
     val captions: List<Caption> = emptyList(),
+    val liveText: String = "",
     val fontSizeSp: Int = DEFAULT_FONT_SP,
     val highContrast: Boolean = false,
     val error: String? = null,
@@ -29,6 +30,8 @@ data class CaptionLiveUiState(
     val questionMessage: QuestionMessage? = null,
 ) {
     val isEnded: Boolean get() = phase == SessionPhase.ENDED
+
+    val paragraph: CaptionParagraphText get() = CaptionParagraphText.from(captions, liveText)
 
     val subtitle: String
         get() = listOf(classroomName, courseCode).filter { it.isNotBlank() }.joinToString(" · ")
@@ -52,6 +55,24 @@ data class CaptionLiveUiState(
         const val MAX_FONT_SP = 36
         const val FONT_STEP_SP = 2
         const val MAX_QUESTION_LENGTH = 300
+    }
+}
+
+data class CaptionParagraphText(
+    val finalText: String,
+    val liveText: String,
+) {
+    val isEmpty: Boolean get() = finalText.isEmpty() && liveText.isEmpty()
+
+    companion object {
+        fun from(captions: List<Caption>, liveText: String): CaptionParagraphText {
+            val finalText = captions.map { it.text.trim() }.filter { it.isNotEmpty() }.joinToString(" ")
+            val live = liveText.trim()
+            return CaptionParagraphText(
+                finalText = finalText,
+                liveText = if (live.isNotEmpty() && finalText.isNotEmpty()) " $live" else live,
+            )
+        }
     }
 }
 
@@ -86,6 +107,7 @@ class CaptionLiveViewModel(
                     _uiState.update {
                         it.copy(
                             title = session.title,
+                            liveText = if (session.status == STATUS_ENDED) "" else session.liveText,
                             phase = if (session.status == STATUS_ENDED) SessionPhase.ENDED else SessionPhase.LIVE,
                         )
                     }

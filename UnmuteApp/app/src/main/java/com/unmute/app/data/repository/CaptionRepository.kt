@@ -45,6 +45,7 @@ class CaptionRepository(
                         title = it.getString("title") ?: "",
                         status = it.getString("status") ?: "LIVE",
                         classroomId = it.getString("classroomId") ?: "",
+                        liveText = it.getString("liveText") ?: "",
                     )
                 }
                 trySend(session)
