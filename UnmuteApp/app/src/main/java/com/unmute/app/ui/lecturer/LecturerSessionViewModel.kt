@@ -10,6 +10,7 @@ import com.unmute.app.data.remote.ApiErrorParser
 import com.unmute.app.data.repository.CaptionWriteRepository
 import com.unmute.app.data.repository.SessionRepository
 import com.unmute.app.speech.SpeechCaptioner
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -39,13 +40,15 @@ class LecturerSessionViewModel(
     private val sessionRepository = SessionRepository()
     private val captionRepository = CaptionWriteRepository()
     private var nextSeq = 1L
+    private var pendingLiveText = ""
+    private var liveTextJob: Job? = null
 
     var uiState by mutableStateOf(LecturerSessionUiState())
         private set
 
     private val captioner = SpeechCaptioner(
         context = application,
-        onPartial = { text -> uiState = uiState.copy(partial = text) },
+        onPartial = { text -> showPartial(text) },
         onSentence = { text -> saveSentence(text) },
         onStatus = { text -> uiState = uiState.copy(status = text) },
     )
@@ -78,11 +81,13 @@ class LecturerSessionViewModel(
     fun pauseListening() {
         captioner.stop()
         uiState = uiState.copy(listening = false, partial = "")
+        clearLiveText()
     }
 
     fun endSession() {
         captioner.stop()
         uiState = uiState.copy(listening = false, ending = true, errorMessage = "")
+        clearLiveText()
         viewModelScope.launch {
             delay(1000)
             try {
@@ -94,13 +99,50 @@ class LecturerSessionViewModel(
         }
     }
 
+    private fun showPartial(text: String) {
+        if (!uiState.listening) {
+            return
+        }
+        uiState = uiState.copy(partial = text)
+        pendingLiveText = text
+        if (liveTextJob != null) {
+            return
+        }
+        liveTextJob = viewModelScope.launch {
+            delay(1000)
+            liveTextJob = null
+            sendLiveText(pendingLiveText)
+        }
+    }
+
+    private fun clearLiveText() {
+        liveTextJob?.cancel()
+        liveTextJob = null
+        pendingLiveText = ""
+        viewModelScope.launch {
+            sendLiveText("")
+        }
+    }
+
+    private suspend fun sendLiveText(text: String) {
+        try {
+            captionRepository.updateLiveText(uiState.sessionId, text)
+        } catch (e: Exception) {
+            uiState = uiState.copy(errorMessage = "Teks live gagal terkirim: ${e.message}")
+        }
+    }
+
     private fun saveSentence(text: String) {
+        liveTextJob?.cancel()
+        liveTextJob = null
+        pendingLiveText = ""
         uiState = uiState.copy(sentences = uiState.sentences + text, partial = "")
         val seq = nextSeq
         nextSeq = nextSeq + 1
         viewModelScope.launch {
             try {
                 captionRepository.addCaption(uiState.sessionId, seq, text)
+                captionRepository.updateLiveText(uiState.sessionId, "")
                 uiState = uiState.copy(sentCount = uiState.sentCount + 1)
             } catch (e: Exception) {
                 uiState = uiState.copy(errorMessage = "Caption gagal terkirim: ${e.message}")

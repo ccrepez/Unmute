@@ -40,6 +40,10 @@ class CaptionWriteRepository {
         captions(sessionId).add(data).await()
     }
 
+    suspend fun updateLiveText(sessionId: String, text: String) {
+        db.collection("sessions").document(sessionId).update("liveText", text).await()
+    }
+
     suspend fun resetSession(sessionId: String) {
         val result = captions(sessionId).get().await()
         for (document in result.documents) {

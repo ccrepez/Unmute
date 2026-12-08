@@ -91,6 +91,7 @@ router.post("/sessions/:id/end", requireAuth, requireRole(Role.DOSEN), async (re
   await firestore.collection("sessions").doc(session.id).set(
     {
       status: "ENDED",
+      liveText: "",
       endedAt: FieldValue.serverTimestamp(),
     },
     { merge: true },
