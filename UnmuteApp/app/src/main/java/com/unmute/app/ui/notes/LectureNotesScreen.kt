@@ -1,5 +1,6 @@
 package com.unmute.app.ui.notes
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,30 +19,37 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -64,6 +72,7 @@ import com.unmute.app.data.model.LectureNotesSummary
 import com.unmute.app.data.model.SessionNotes
 import com.unmute.app.data.model.SessionQuestionItem
 import com.unmute.app.data.repository.CurrentUserStore
+import com.unmute.app.ui.theme.LiveRed
 import com.unmute.app.ui.theme.UnmuteAmber
 import com.unmute.app.ui.theme.UnmuteAmberSoft
 import com.unmute.app.ui.theme.UnmuteBorder
@@ -101,23 +110,29 @@ fun LectureNotesScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(UnmuteLavenderTop, UnmuteLavenderBottom, UnmuteLavenderBottom)))
-            .statusBarsPadding(),
+            .background(Brush.verticalGradient(listOf(UnmuteLavenderTop, UnmuteLavenderBottom, Color(0xFFFAF9FF))))
+            .statusBarsPadding()
+            .navigationBarsPadding(),
     ) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(start = 4.dp, end = 8.dp, top = 8.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali", tint = UnmuteInk)
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = "Kembali",
+                    tint = UnmuteInk,
+                    modifier = Modifier.size(28.dp),
+                )
             }
             Text(
                 "Catatan Kuliah",
                 color = UnmuteInk,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = viewModel::load, enabled = !state.isLoading) {
@@ -140,40 +155,19 @@ fun LectureNotesScreen(
 
                 state.notes != null -> {
                     val notes = state.notes!!
-                    Column(
-                        Modifier
-                            .fillMaxSize()
-                            .navigationBarsPadding(),
-                    ) {
-                        Column(
-                            Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Text(
-                                notes.title.ifBlank { "Catatan Kuliah" },
-                                color = UnmuteInk,
-                                fontSize = 22.sp,
-                                lineHeight = 28.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    Icons.Filled.AutoAwesome,
-                                    contentDescription = null,
-                                    tint = UnmutePurple,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    "Dibuat otomatis oleh AI, cek kembali dengan transkrip",
-                                    color = UnmuteMuted,
-                                    fontSize = 12.sp,
-                                )
-                            }
-                        }
+                    Column(Modifier.fillMaxSize()) {
+                        Text(
+                            notes.title.ifBlank { "Catatan Kuliah" },
+                            color = UnmuteInk,
+                            fontSize = 24.sp,
+                            lineHeight = 30.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                        )
 
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(14.dp))
 
+                        // Figma N2/N3/N4 Segmented Pill Tab Bar
                         NotesTabBar(
                             selected = selectedTab,
                             questionCount = state.questions.size,
@@ -181,7 +175,7 @@ fun LectureNotesScreen(
                             modifier = Modifier.padding(horizontal = 20.dp),
                         )
 
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(14.dp))
 
                         when (selectedTab) {
                             NotesTab.SUMMARY -> SummaryTabContent(
@@ -220,13 +214,12 @@ private fun NotesTabBar(
     onSelect: (NotesTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val trackShape = RoundedCornerShape(16.dp)
     Row(
         modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(Color.White)
-            .border(1.dp, UnmuteBorder, shape)
+            .clip(trackShape)
+            .background(Color(0xFFEEE9FF))
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -237,22 +230,28 @@ private fun NotesTabBar(
             } else {
                 tab.label
             }
-            Box(
+            val pillShape = RoundedCornerShape(12.dp)
+            Surface(
+                shape = pillShape,
+                color = if (isSelected) Color.White else Color.Transparent,
+                shadowElevation = if (isSelected) 2.dp else 0.dp,
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (isSelected) UnmutePurple else Color.Transparent)
-                    .clickable { onSelect(tab) }
-                    .padding(vertical = 9.dp),
-                contentAlignment = Alignment.Center,
+                    .clip(pillShape)
+                    .clickable { onSelect(tab) },
             ) {
-                Text(
-                    label,
-                    color = if (isSelected) Color.White else UnmuteMuted,
-                    fontSize = 13.sp,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                    maxLines = 1,
-                )
+                Box(
+                    Modifier.padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        label,
+                        color = if (isSelected) UnmutePurpleDark else UnmuteInk,
+                        fontSize = 13.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }
@@ -272,6 +271,51 @@ private fun SummaryTabContent(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        // AI Disclaimer matching Figma N2/N5
+        item {
+            Row(
+                verticalAlignment = Alignment.Top,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    Icons.Filled.AutoAwesome,
+                    contentDescription = null,
+                    tint = UnmutePurple,
+                    modifier = Modifier
+                        .padding(top = 2.dp)
+                        .size(16.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "Dibuat otomatis oleh AI, cek kembali dengan transkrip.",
+                    color = UnmuteMuted,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                )
+            }
+        }
+
+        // Figma N5: Lecturer Regenerate Summary button right below disclaimer
+        if (isLecturer && !notes.isProcessing) {
+            item {
+                RegenerateButton(
+                    isRegenerating = isRegenerating,
+                    onClick = onRegenerate,
+                )
+            }
+        }
+
+        if (regenerateError != null) {
+            item {
+                Text(
+                    regenerateError,
+                    color = LiveRed,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+        }
+
         when {
             notes.isProcessing -> {
                 item {
@@ -279,21 +323,22 @@ private fun SummaryTabContent(
                         Column(
                             Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 20.dp),
+                                .padding(vertical = 22.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            CircularProgressIndicator(color = UnmutePurple, modifier = Modifier.size(32.dp))
+                            CircularProgressIndicator(color = UnmutePurple, modifier = Modifier.size(34.dp))
                             Text(
                                 "Catatan sedang disiapkan",
                                 color = UnmuteInk,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 "AI sedang merapikan transkrip dan menyusun ringkasan. Layar ini akan memperbarui otomatis.",
                                 color = UnmuteMuted,
                                 fontSize = 13.sp,
+                                lineHeight = 19.sp,
                                 textAlign = TextAlign.Center,
                             )
                         }
@@ -311,7 +356,7 @@ private fun SummaryTabContent(
                             Text(
                                 "Ringkasan AI belum tersedia",
                                 color = UnmuteInk,
-                                fontSize = 16.sp,
+                                fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
@@ -322,15 +367,11 @@ private fun SummaryTabContent(
                             )
                             OutlinedButton(
                                 onClick = onOpenTranscript,
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, UnmutePurple),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text("Buka Transkrip Lengkap")
-                            }
-                            if (isLecturer) {
-                                RegenerateButton(
-                                    isRegenerating = isRegenerating,
-                                    onClick = onRegenerate,
-                                )
+                                Text("Buka Transkrip Lengkap", color = UnmutePurpleDark, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -340,10 +381,11 @@ private fun SummaryTabContent(
             else -> {
                 val summary: LectureNotesSummary = notes.summary
 
+                // Card 1: Overview / Ringkasan
                 item {
                     NotesCard {
-                        SectionTitle("Ringkasan Singkat", null)
-                        Spacer(Modifier.height(8.dp))
+                        Text("Ringkasan", color = UnmuteInk, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(10.dp))
                         Text(
                             summary.summary.ifBlank { "Ringkasan belum tersedia." },
                             color = UnmuteInk,
@@ -353,20 +395,22 @@ private fun SummaryTabContent(
                     }
                 }
 
+                // Card 2: Key Points with purple checkmarks matching Figma N2
                 if (summary.keyPoints.isNotEmpty()) {
                     item {
                         NotesCard {
-                            SectionTitle("Poin-Poin Penting", "${summary.keyPoints.size} poin")
-                            Spacer(Modifier.height(10.dp))
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Poin penting", color = UnmuteInk, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(12.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 summary.keyPoints.forEach { point ->
                                     Row(verticalAlignment = Alignment.Top) {
-                                        Text(
-                                            "•",
-                                            color = UnmutePurple,
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(end = 8.dp),
+                                        Icon(
+                                            Icons.Filled.Check,
+                                            contentDescription = null,
+                                            tint = UnmutePurpleDark,
+                                            modifier = Modifier
+                                                .padding(top = 3.dp, end = 10.dp)
+                                                .size(16.dp),
                                         )
                                         Text(
                                             point,
@@ -381,56 +425,26 @@ private fun SummaryTabContent(
                     }
                 }
 
+                // Card 3: Terms & Definitions with dividers matching Figma N2
                 if (summary.terms.isNotEmpty()) {
                     item {
                         NotesCard {
-                            SectionTitle("Istilah & Artinya", "${summary.terms.size} istilah")
-                            Spacer(Modifier.height(10.dp))
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                summary.terms.forEach { item ->
-                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(
-                                            item.term,
-                                            color = UnmutePurpleDark,
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                        )
-                                        Text(
-                                            item.definition,
-                                            color = UnmuteInk,
-                                            fontSize = 13.sp,
-                                            lineHeight = 19.sp,
-                                        )
+                            Text("Istilah & artinya", color = UnmuteInk, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(12.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                summary.terms.forEachIndexed { index, termItem ->
+                                    if (index > 0) {
+                                        HorizontalDivider(color = UnmuteBorder)
                                     }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                item {
-                    NotesCard {
-                        SectionTitle("Tugas & Pengumuman", null)
-                        Spacer(Modifier.height(8.dp))
-                        if (summary.tasksAndAnnouncements.isEmpty()) {
-                            Text(
-                                "Tidak ada tugas atau pengumuman yang disebut dosen.",
-                                color = UnmuteMuted,
-                                fontSize = 13.sp,
-                            )
-                        } else {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                summary.tasksAndAnnouncements.forEach { task ->
-                                    Row(verticalAlignment = Alignment.Top) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Text(
-                                            "•",
-                                            color = UnmuteAmber,
+                                            termItem.term,
+                                            color = UnmutePurpleDark,
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(end = 8.dp),
                                         )
                                         Text(
-                                            task,
+                                            termItem.definition,
                                             color = UnmuteInk,
                                             fontSize = 14.sp,
                                             lineHeight = 20.sp,
@@ -442,25 +456,58 @@ private fun SummaryTabContent(
                     }
                 }
 
-                if (isLecturer) {
-                    item {
-                        RegenerateButton(
-                            isRegenerating = isRegenerating,
-                            onClick = onRegenerate,
+                // Card 4: Assignments & Announcements with peach chip matching Figma N2
+                item {
+                    NotesCard {
+                        Text(
+                            "Tugas & pengumuman",
+                            color = UnmuteInk,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
                         )
+                        Spacer(Modifier.height(10.dp))
+                        if (summary.tasksAndAnnouncements.isEmpty()) {
+                            Text(
+                                "Tidak ada tugas atau pengumuman yang disebut dosen.",
+                                color = UnmuteMuted,
+                                fontSize = 14.sp,
+                            )
+                        } else {
+                            Row(
+                                Modifier
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFFDECE0))
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Description,
+                                    contentDescription = null,
+                                    tint = Color(0xFFB5581B),
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    "Tugas / Pengumuman",
+                                    color = Color(0xFFB5581B),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                summary.tasksAndAnnouncements.forEach { task ->
+                                    Text(
+                                        "• $task",
+                                        color = UnmuteInk,
+                                        fontSize = 14.sp,
+                                        lineHeight = 21.sp,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
-            }
-        }
-
-        if (regenerateError != null) {
-            item {
-                Text(
-                    regenerateError,
-                    color = Color(0xFFD32F2F),
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
             }
         }
     }
@@ -471,25 +518,31 @@ private fun RegenerateButton(
     isRegenerating: Boolean,
     onClick: () -> Unit,
 ) {
-    Button(
+    OutlinedButton(
         onClick = onClick,
         enabled = !isRegenerating,
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = UnmutePurple),
-        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.2.dp, UnmutePurple),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.White,
+            contentColor = UnmutePurpleDark,
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp),
     ) {
         if (isRegenerating) {
             CircularProgressIndicator(
-                color = Color.White,
+                color = UnmutePurpleDark,
                 strokeWidth = 2.dp,
                 modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(8.dp))
-            Text("Memproses...")
+            Text("Memproses ulang...", fontSize = 15.sp, fontWeight = FontWeight.Bold)
         } else {
-            Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+            Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Buat Ulang Ringkasan AI")
+            Text("Buat Ulang Ringkasan", fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -501,8 +554,16 @@ private fun TranscriptTabContent(
     onSearchQueryChange: (String) -> Unit,
 ) {
     val trimmedQuery = searchQuery.trim()
-    val highlighted = remember(notes.transcript, trimmedQuery) {
-        highlightMatches(notes.transcript, trimmedQuery)
+    var activeMatchIndex by remember(trimmedQuery) { mutableIntStateOf(0) }
+
+    val highlighted = remember(notes.transcript, trimmedQuery, activeMatchIndex) {
+        highlightMatches(notes.transcript, trimmedQuery, activeMatchIndex)
+    }
+
+    LaunchedEffect(highlighted.matchCount) {
+        if (activeMatchIndex >= highlighted.matchCount) {
+            activeMatchIndex = 0
+        }
     }
 
     LazyColumn(
@@ -510,12 +571,13 @@ private fun TranscriptTabContent(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        // Figma N3 Search Bar
         item {
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = onSearchQueryChange,
-                placeholder = { Text("Cari kata kunci di transkrip...", fontSize = 14.sp) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = UnmuteMuted) },
+                placeholder = { Text("Cari kata kunci di transkrip...", fontSize = 14.sp, color = UnmuteMuted) },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = UnmutePurpleDark) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { onSearchQueryChange("") }) {
@@ -524,42 +586,74 @@ private fun TranscriptTabContent(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = Color.White,
                     unfocusedContainerColor = Color.White,
                     focusedBorderColor = UnmutePurple,
-                    unfocusedBorderColor = UnmuteBorder,
+                    unfocusedBorderColor = UnmutePurple.copy(alpha = 0.5f),
+                    focusedTextColor = UnmuteInk,
+                    unfocusedTextColor = UnmuteInk,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
 
+        // Figma N3 Match Counter + Up/Down Navigation Pills
         if (trimmedQuery.isNotEmpty() && notes.transcript.isNotBlank()) {
             item {
-                Text(
-                    if (highlighted.matchCount == 0) {
-                        "Kata \"$trimmedQuery\" tidak ditemukan di transkrip."
-                    } else {
-                        "Ditemukan ${highlighted.matchCount} kecocokan untuk \"$trimmedQuery\""
-                    },
-                    color = UnmuteMuted,
-                    fontSize = 12.sp,
-                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        if (highlighted.matchCount == 0) {
+                            "Tidak ditemukan"
+                        } else {
+                            "${highlighted.matchCount} kecocokan"
+                        },
+                        color = UnmuteInk,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (highlighted.matchCount > 0) {
+                        Text(
+                            "${activeMatchIndex + 1} dari ${highlighted.matchCount}",
+                            color = UnmuteMuted,
+                            fontSize = 13.sp,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        MatchNavButton(
+                            icon = Icons.Filled.ArrowUpward,
+                            contentDescription = "Sebelumnya",
+                            onClick = {
+                                activeMatchIndex =
+                                    if (activeMatchIndex <= 0) highlighted.matchCount - 1 else activeMatchIndex - 1
+                            },
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        MatchNavButton(
+                            icon = Icons.Filled.ArrowDownward,
+                            contentDescription = "Berikutnya",
+                            onClick = {
+                                activeMatchIndex = (activeMatchIndex + 1) % highlighted.matchCount
+                            },
+                        )
+                    }
+                }
             }
         }
 
         item {
             NotesCard {
-                SectionTitle("Transkrip Lengkap", null)
-                Spacer(Modifier.height(10.dp))
                 when {
                     notes.transcript.isNotBlank() -> {
                         Text(
                             text = highlighted.text,
                             color = UnmuteInk,
                             fontSize = 15.sp,
-                            lineHeight = 24.sp,
+                            lineHeight = 25.sp,
                         )
                     }
 
@@ -580,6 +674,27 @@ private fun TranscriptTabContent(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun MatchNavButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = Color.White,
+        shadowElevation = 2.dp,
+        modifier = Modifier
+            .size(38.dp)
+            .border(1.dp, UnmuteBorder, CircleShape),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = contentDescription, tint = UnmuteInk, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -621,10 +736,9 @@ private fun QuestionsTabContent(
                             Text(error, color = UnmuteMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
                             Button(
                                 onClick = onRetry,
+                                shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = UnmutePurple),
-                            ) {
-                                Text("Coba Lagi")
-                            }
+                            ) { Text("Coba Lagi") }
                         }
                     }
                 }
@@ -650,13 +764,26 @@ private fun QuestionsTabContent(
             else -> {
                 val answered = questions.count { it.isAnswered }
                 item {
-                    SectionTitle(
-                        "Pertanyaan Mahasiswa",
-                        "$answered dijawab · ${questions.size - answered} belum",
-                    )
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "${questions.size} pertanyaan",
+                            color = UnmuteInk,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            "$answered dijawab · ${questions.size - answered} belum",
+                            color = UnmuteMuted,
+                            fontSize = 13.sp,
+                        )
+                    }
                 }
-                items(questions, key = { it.id.ifBlank { "${it.studentName}-${it.createdAt}-${it.text}" } }) { question ->
-                    QuestionCard(question)
+                itemsIndexed(
+                    questions,
+                    key = { _, item -> item.id.ifBlank { "${item.studentName}-${item.createdAt}-${item.text}" } },
+                ) { index, question ->
+                    QuestionCard(question = question, colorIndex = index)
                 }
             }
         }
@@ -665,56 +792,71 @@ private fun QuestionsTabContent(
 
 @Composable
 private fun NotesCard(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
-    Column(
-        Modifier
+    val shape = RoundedCornerShape(20.dp)
+    Surface(
+        shape = shape,
+        color = Color.White,
+        shadowElevation = 2.dp,
+        modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(Color.White)
-            .border(1.dp, UnmuteBorder, shape)
-            .padding(16.dp),
-    ) { content() }
-}
-
-@Composable
-private fun SectionTitle(title: String, trailing: String?) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = UnmuteInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.weight(1f))
-        if (trailing != null) Text(trailing, color = UnmuteMuted, fontSize = 12.sp)
+            .border(1.dp, UnmuteBorder, shape),
+    ) {
+        Column(Modifier.padding(18.dp)) { content() }
     }
 }
 
 @Composable
-private fun QuestionCard(question: SessionQuestionItem) {
+private fun QuestionCard(
+    question: SessionQuestionItem,
+    colorIndex: Int,
+) {
+    val name = question.studentName.ifBlank { "Mahasiswa" }
+    val (avatarBg, avatarFg) = avatarPalette[colorIndex % avatarPalette.size]
+
     NotesCard {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    question.studentName.ifBlank { "Mahasiswa" },
-                    color = UnmuteInk,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                )
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(avatarBg),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        initialsOf(name),
+                        color = avatarFg,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        name,
+                        color = UnmuteInk,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (question.createdAt.isNotBlank()) {
+                        Text(
+                            formatQuestionTime(question.createdAt),
+                            color = UnmuteMuted,
+                            fontSize = 12.sp,
+                        )
+                    }
+                }
                 StatusChip(question.isAnswered)
             }
             Text(
                 question.text,
                 color = UnmuteInk,
                 fontSize = 14.sp,
-                lineHeight = 20.sp,
+                lineHeight = 21.sp,
             )
-            if (question.createdAt.isNotBlank()) {
-                Text(
-                    formatQuestionTime(question.createdAt),
-                    color = UnmuteMuted,
-                    fontSize = 11.sp,
-                )
-            }
         }
     }
 }
@@ -727,20 +869,20 @@ private fun StatusChip(isAnswered: Boolean) {
         Modifier
             .clip(CircleShape)
             .background(container)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             if (isAnswered) Icons.Filled.Check else Icons.Outlined.Schedule,
             contentDescription = null,
             tint = content,
-            modifier = Modifier.size(12.dp),
+            modifier = Modifier.size(13.dp),
         )
         Spacer(Modifier.width(4.dp))
         Text(
             if (isAnswered) "Dijawab" else "Belum dijawab",
             color = content,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
         )
     }
@@ -774,12 +916,28 @@ private fun NotesError(message: String, onRetry: () -> Unit, modifier: Modifier 
     }
 }
 
+private val avatarPalette = listOf(
+    Color(0xFFE0ECFF) to Color(0xFF2B62C6),
+    Color(0xFFFDECE0) to Color(0xFFB5581B),
+    UnmuteGreenSoft to UnmuteGreen,
+    UnmutePurpleSoft to UnmutePurpleDark,
+)
+
+private fun initialsOf(name: String): String {
+    val parts = name.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+    return when {
+        parts.isEmpty() -> "?"
+        parts.size == 1 -> parts[0].take(2).uppercase()
+        else -> "${parts.first().first()}${parts.last().first()}".uppercase()
+    }
+}
+
 private data class HighlightResult(
     val text: AnnotatedString,
     val matchCount: Int,
 )
 
-private fun highlightMatches(source: String, query: String): HighlightResult {
+private fun highlightMatches(source: String, query: String, activeIndex: Int): HighlightResult {
     if (query.isBlank() || source.isBlank()) {
         return HighlightResult(AnnotatedString(source), 0)
     }
@@ -797,11 +955,12 @@ private fun highlightMatches(source: String, query: String): HighlightResult {
             if (matchIndex > index) {
                 append(source.substring(index, matchIndex))
             }
+            val isActive = count == activeIndex
             withStyle(
                 SpanStyle(
-                    background = UnmutePurpleSoft,
-                    color = UnmutePurpleDark,
-                    fontWeight = FontWeight.SemiBold,
+                    background = if (isActive) UnmutePurple else Color(0xFFFFF0A6),
+                    color = if (isActive) Color.White else UnmuteInk,
+                    fontWeight = FontWeight.Bold,
                 ),
             ) {
                 append(source.substring(matchIndex, matchIndex + query.length))
@@ -814,7 +973,7 @@ private fun highlightMatches(source: String, query: String): HighlightResult {
 }
 
 private val questionTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.forLanguageTag("id-ID"))
+    DateTimeFormatter.ofPattern("HH:mm", Locale.forLanguageTag("id-ID"))
 
 private fun formatQuestionTime(isoDate: String): String =
     runCatching {
