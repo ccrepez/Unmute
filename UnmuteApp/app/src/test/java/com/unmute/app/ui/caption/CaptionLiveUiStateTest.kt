@@ -5,6 +5,7 @@ import com.unmute.app.ui.caption.CaptionLiveUiState.Companion.FONT_STEP_SP
 import com.unmute.app.ui.caption.CaptionLiveUiState.Companion.MAX_FONT_SP
 import com.unmute.app.ui.caption.CaptionLiveUiState.Companion.MAX_QUESTION_LENGTH
 import com.unmute.app.ui.caption.CaptionLiveUiState.Companion.MIN_FONT_SP
+import com.unmute.app.data.model.Caption
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -79,5 +80,30 @@ class CaptionLiveUiStateTest {
     @Test
     fun cannotSendTooLongQuestion() {
         assertFalse(CaptionLiveUiState(phase = SessionPhase.LIVE, questionDraft = "a".repeat(MAX_QUESTION_LENGTH + 1)).canSendQuestion)
+    }
+
+    @Test
+    fun liveTextFollowsFinalTextWithOneSpace() {
+        val captions = listOf(Caption("a", 1, " Linked list "), Caption("b", 2, "punya node."))
+        val paragraph = CaptionParagraphText.from(captions, "  lalu setiap node ")
+        assertEquals("Linked list punya node.", paragraph.finalText)
+        assertEquals(" lalu setiap node", paragraph.liveText)
+    }
+
+    @Test
+    fun liveTextAloneHasNoLeadingSpace() {
+        assertEquals("halo semua", CaptionParagraphText.from(emptyList(), " halo semua ").liveText)
+    }
+
+    @Test
+    fun paragraphIsEmptyWithoutCaptionsOrLiveText() {
+        assertTrue(CaptionParagraphText.from(emptyList(), "   ").isEmpty)
+        assertFalse(CaptionParagraphText.from(emptyList(), "halo").isEmpty)
+    }
+
+    @Test
+    fun blankCaptionsAreSkipped() {
+        val captions = listOf(Caption("a", 1, "Satu."), Caption("b", 2, "  "), Caption("c", 3, "Dua."))
+        assertEquals("Satu. Dua.", CaptionParagraphText.from(captions, "").finalText)
     }
 }
