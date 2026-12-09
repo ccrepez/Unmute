@@ -4,6 +4,8 @@ import { Role, SessionStatus } from "@prisma/client";
 import prisma from "../lib/prisma";
 import { firestore } from "../lib/firebase";
 import { requireAuth, requireRole } from "../middleware/auth";
+import { recapSessionQuestions } from "../lib/questionRecap";
+import { triggerSessionNotesGeneration } from "../lib/noteGenerator";
 
 const router = Router();
 
@@ -12,6 +14,19 @@ function readText(value: unknown): string {
     return "";
   }
   return value.trim();
+}
+
+async function prepareRecap(sessionId: string) {
+  try {
+    await recapSessionQuestions(sessionId);
+  } catch (err) {
+    console.error(`Gagal merekap pertanyaan sesi ${sessionId}:`, err);
+  }
+  try {
+    await triggerSessionNotesGeneration(sessionId);
+  } catch (err) {
+    console.error(`Gagal memulai pembuatan catatan sesi ${sessionId}:`, err);
+  }
 }
 
 router.post("/sessions", requireAuth, requireRole(Role.DOSEN), async (req, res) => {
@@ -101,6 +116,8 @@ router.post("/sessions/:id/end", requireAuth, requireRole(Role.DOSEN), async (re
     where: { id: session.id },
     data: { status: SessionStatus.ENDED, endedAt: new Date() },
   });
+
+  await prepareRecap(ended.id);
 
   res.json({
     data: { id: ended.id, status: ended.status, endedAt: ended.endedAt },
