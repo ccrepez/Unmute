@@ -66,6 +66,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.unmute.app.ui.caption.SessionEndedContent
+import com.unmute.app.ui.questions.QuestionInbox
 import com.unmute.app.ui.theme.LiveRed
 import com.unmute.app.ui.theme.UnmuteAmber
 import com.unmute.app.ui.theme.UnmuteAmberSoft
@@ -232,6 +233,8 @@ fun LiveContent(
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),
         )
+        QuestionInbox(sessionId = state.sessionId)
+        Spacer(modifier = Modifier.width(8.dp))
         LiveBadge()
     }
     Spacer(modifier = Modifier.height(8.dp))
