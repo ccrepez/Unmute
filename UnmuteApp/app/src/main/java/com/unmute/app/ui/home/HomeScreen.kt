@@ -281,27 +281,32 @@ private fun LoggedInHomeContent(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(greetingText(), color = UnmuteMuted, fontSize = 13.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(greetingText(), color = UnmuteMuted, fontSize = 13.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        Modifier
+                            .clip(CircleShape)
+                            .background(UnmutePurpleSoft)
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                    ) {
+                        Text(
+                            if (user.isLecturer) "Dosen" else "Mahasiswa",
+                            color = UnmutePurpleDark,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(2.dp))
                 Text(
                     user.name,
                     color = UnmuteInk,
                     fontSize = 19.sp,
+                    lineHeight = 24.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Box(
-                Modifier
-                    .clip(CircleShape)
-                    .background(UnmutePurpleSoft)
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
-            ) {
-                Text(
-                    if (user.isLecturer) "Dosen" else "Mahasiswa",
-                    color = UnmutePurpleDark,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
                 )
             }
             IconButton(onClick = onLogout) {
