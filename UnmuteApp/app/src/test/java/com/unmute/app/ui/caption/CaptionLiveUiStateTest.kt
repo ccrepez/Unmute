@@ -106,4 +106,13 @@ class CaptionLiveUiStateTest {
         val captions = listOf(Caption("a", 1, "Satu."), Caption("b", 2, "  "), Caption("c", 3, "Dua."))
         assertEquals("Satu. Dua.", CaptionParagraphText.from(captions, "").finalText)
     }
+
+    @Test
+    fun savedDisplaySettingsAreRestoredWithinLimits() {
+        val restored = CaptionLiveUiState().withDisplaySettings(
+            com.unmute.app.data.repository.CaptionDisplaySettings(fontSizeSp = 99, highContrast = true),
+        )
+        assertEquals(MAX_FONT_SP, restored.fontSizeSp)
+        assertTrue(restored.highContrast)
+    }
 }

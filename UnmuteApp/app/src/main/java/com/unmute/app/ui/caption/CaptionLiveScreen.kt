@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -79,6 +80,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.unmute.app.data.repository.CaptionPreferences
 import com.unmute.app.ui.theme.ContrastYellow
 import com.unmute.app.ui.theme.LiveRed
 import com.unmute.app.ui.theme.UnmuteBorder
@@ -131,7 +133,10 @@ fun CaptionLiveScreen(
     sessionId: String,
     onBack: () -> Unit,
     onOpenNotes: () -> Unit = {},
-    viewModel: CaptionLiveViewModel = viewModel(key = sessionId) { CaptionLiveViewModel(sessionId) },
+    viewModel: CaptionLiveViewModel = run {
+        val context = LocalContext.current
+        viewModel(key = sessionId) { CaptionLiveViewModel(sessionId, preferences = CaptionPreferences(context)) }
+    },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -368,7 +373,7 @@ private fun FontButton(
         color = Color.Transparent,
         border = if (highContrast) BorderStroke(1.dp, palette.chipBorder) else null,
         modifier = Modifier
-            .size(width = 38.dp, height = 34.dp)
+            .size(48.dp)
             .semantics { contentDescription = description },
     ) {
         Box(contentAlignment = Alignment.Center) {

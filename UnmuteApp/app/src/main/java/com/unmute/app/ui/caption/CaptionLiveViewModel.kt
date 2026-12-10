@@ -3,6 +3,8 @@ package com.unmute.app.ui.caption
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unmute.app.data.model.Caption
+import com.unmute.app.data.repository.CaptionDisplaySettings
+import com.unmute.app.data.repository.CaptionPreferences
 import com.unmute.app.data.repository.CaptionRepository
 import com.unmute.app.data.repository.ClassroomRepository
 import com.unmute.app.data.repository.QuestionRepository
@@ -11,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
 enum class SessionPhase { LOADING, LIVE, ENDED, NOT_FOUND }
@@ -49,6 +52,11 @@ data class CaptionLiveUiState(
 
     fun withSmallerFont() = copy(fontSizeSp = (fontSizeSp - FONT_STEP_SP).coerceAtLeast(MIN_FONT_SP))
 
+    fun withDisplaySettings(settings: CaptionDisplaySettings) = copy(
+        fontSizeSp = settings.fontSizeSp.coerceIn(MIN_FONT_SP, MAX_FONT_SP),
+        highContrast = settings.highContrast,
+    )
+
     companion object {
         const val DEFAULT_FONT_SP = 22
         const val MIN_FONT_SP = 16
@@ -83,9 +91,10 @@ class CaptionLiveViewModel(
     private val repository: CaptionRepository = CaptionRepository(),
     private val questionRepository: QuestionRepository = QuestionRepository(),
     private val classroomRepository: ClassroomRepository = ClassroomRepository(),
+    private val preferences: CaptionPreferences? = null,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(CaptionLiveUiState())
+    private val _uiState = MutableStateFlow(initialState())
     val uiState: StateFlow<CaptionLiveUiState> = _uiState.asStateFlow()
 
     private var loadedClassroomId: String? = null
@@ -126,11 +135,21 @@ class CaptionLiveViewModel(
         }
     }
 
-    fun increaseFont() = _uiState.update { it.withLargerFont() }
+    private fun initialState(): CaptionLiveUiState {
+        val saved = preferences?.load(CaptionLiveUiState.DEFAULT_FONT_SP) ?: return CaptionLiveUiState()
+        return CaptionLiveUiState().withDisplaySettings(saved)
+    }
 
-    fun decreaseFont() = _uiState.update { it.withSmallerFont() }
+    private fun updateDisplay(change: (CaptionLiveUiState) -> CaptionLiveUiState) {
+        val updated = _uiState.updateAndGet(change)
+        preferences?.save(CaptionDisplaySettings(updated.fontSizeSp, updated.highContrast))
+    }
 
-    fun toggleHighContrast() = _uiState.update { it.copy(highContrast = !it.highContrast) }
+    fun increaseFont() = updateDisplay { it.withLargerFont() }
+
+    fun decreaseFont() = updateDisplay { it.withSmallerFont() }
+
+    fun toggleHighContrast() = updateDisplay { it.copy(highContrast = !it.highContrast) }
 
     fun onQuestionChange(text: String) = _uiState.update {
         it.copy(questionDraft = text.take(CaptionLiveUiState.MAX_QUESTION_LENGTH))
