@@ -31,18 +31,24 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -98,6 +104,16 @@ fun ClassroomDetailScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var copied by remember(state.detail?.joinCode) { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var editName by remember { mutableStateOf("") }
+    var editCourseCode by remember { mutableStateOf("") }
+
+    LaunchedEffect(state.isDeleted) {
+        if (state.isDeleted) {
+            onBack()
+        }
+    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.load()
@@ -131,6 +147,35 @@ fun ClassroomDetailScreen(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
+
+            val currentDetail = state.detail
+            if (profile?.isLecturer == true && currentDetail != null) {
+                IconButton(
+                    onClick = {
+                        editName = currentDetail.name
+                        editCourseCode = currentDetail.courseCode
+                        viewModel.clearActionError()
+                        showEditDialog = true
+                    },
+                    enabled = !state.isSubmitting,
+                ) {
+                    Icon(Icons.Outlined.Edit, contentDescription = "Edit kelas", tint = UnmuteInk)
+                }
+                IconButton(
+                    onClick = {
+                        viewModel.clearActionError()
+                        showDeleteDialog = true
+                    },
+                    enabled = !state.isSubmitting,
+                ) {
+                    Icon(
+                        Icons.Outlined.Delete,
+                        contentDescription = "Hapus kelas",
+                        tint = if (currentDetail.isLive) UnmuteMuted.copy(alpha = 0.45f) else LiveRed,
+                    )
+                }
+            }
+
             IconButton(onClick = viewModel::load, enabled = !state.isLoading) {
                 Icon(Icons.Filled.Refresh, contentDescription = "Muat ulang", tint = UnmuteInk)
             }
@@ -250,6 +295,103 @@ fun ClassroomDetailScreen(
                 }
             }
         }
+    }
+
+    val detailForDialog = state.detail
+    if (showEditDialog && detailForDialog != null) {
+        AlertDialog(
+            onDismissRequest = { if (!state.isSubmitting) showEditDialog = false },
+            title = { Text("Edit kelas", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = editName,
+                        onValueChange = { editName = it; viewModel.clearActionError() },
+                        label = { Text("Nama kelas") },
+                        singleLine = true,
+                        enabled = !state.isSubmitting,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = editCourseCode,
+                        onValueChange = { editCourseCode = it; viewModel.clearActionError() },
+                        label = { Text("Kode mata kuliah") },
+                        singleLine = true,
+                        enabled = !state.isSubmitting,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    state.actionError?.let { err ->
+                        Text(err, color = LiveRed, fontSize = 13.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.updateClassroom(editName, editCourseCode) {
+                            showEditDialog = false
+                        }
+                    },
+                    enabled = !state.isSubmitting,
+                    colors = ButtonDefaults.buttonColors(containerColor = UnmutePurple),
+                ) {
+                    Text(if (state.isSubmitting) "Menyimpan..." else "Simpan")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showEditDialog = false },
+                    enabled = !state.isSubmitting,
+                ) {
+                    Text("Batal")
+                }
+            },
+        )
+    }
+
+    if (showDeleteDialog && detailForDialog != null) {
+        AlertDialog(
+            onDismissRequest = { if (!state.isSubmitting) showDeleteDialog = false },
+            title = {
+                Text(
+                    if (detailForDialog.isLive) "Kelas sedang LIVE" else "Hapus kelas?",
+                    fontWeight = FontWeight.Bold,
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        if (detailForDialog.isLive) {
+                            "Kelas \"${detailForDialog.name}\" sedang berlangsung LIVE dan tidak boleh dihapus. Akhiri sesi terlebih dahulu."
+                        } else {
+                            "Yakin ingin menghapus kelas \"${detailForDialog.name}\"? Semua riwayat sesi dan catatan di kelas ini akan ikut terhapus permanen."
+                        },
+                    )
+                    state.actionError?.let { err ->
+                        Text(err, color = LiveRed, fontSize = 13.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                if (!detailForDialog.isLive) {
+                    Button(
+                        onClick = viewModel::deleteClassroom,
+                        enabled = !state.isSubmitting,
+                        colors = ButtonDefaults.buttonColors(containerColor = LiveRed),
+                    ) {
+                        Text(if (state.isSubmitting) "Menghapus..." else "Hapus")
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteDialog = false },
+                    enabled = !state.isSubmitting,
+                ) {
+                    Text(if (detailForDialog.isLive) "Mengerti" else "Batal")
+                }
+            },
+        )
     }
 }
 

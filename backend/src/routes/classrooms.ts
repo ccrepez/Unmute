@@ -174,4 +174,73 @@ router.post("/classrooms/join", requireAuth, requireRole(Role.MAHASISWA), async 
   });
 });
 
+router.patch("/classrooms/:id", requireAuth, requireRole(Role.DOSEN), async (req, res) => {
+  const classroomId = String(req.params.id);
+  const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+  const courseCode = typeof req.body?.courseCode === "string" ? req.body.courseCode.trim() : "";
+
+  if (!name || !courseCode) {
+    res.status(400).json({ data: null, message: "Nama kelas dan kode mata kuliah wajib diisi" });
+    return;
+  }
+
+  const classroom = await prisma.classroom.findUnique({ where: { id: classroomId } });
+  if (!classroom) {
+    res.status(404).json({ data: null, message: "Kelas tidak ditemukan" });
+    return;
+  }
+  if (classroom.lecturerId !== req.userId) {
+    res.status(403).json({ data: null, message: "Kamu tidak punya akses mengubah kelas ini" });
+    return;
+  }
+
+  const updated = await prisma.classroom.update({
+    where: { id: classroomId },
+    data: { name, courseCode },
+  });
+
+  res.json({
+    data: { id: updated.id, name: updated.name, courseCode: updated.courseCode },
+    message: "Kelas berhasil diperbarui",
+  });
+});
+
+router.delete("/classrooms/:id", requireAuth, requireRole(Role.DOSEN), async (req, res) => {
+  const classroomId = String(req.params.id);
+
+  const classroom = await prisma.classroom.findUnique({
+    where: { id: classroomId },
+    include: {
+      sessions: {
+        where: { status: SessionStatus.LIVE },
+        take: 1,
+        select: { id: true },
+      },
+    },
+  });
+
+  if (!classroom) {
+    res.status(404).json({ data: null, message: "Kelas tidak ditemukan" });
+    return;
+  }
+  if (classroom.lecturerId !== req.userId) {
+    res.status(403).json({ data: null, message: "Kamu tidak punya akses menghapus kelas ini" });
+    return;
+  }
+  if (classroom.sessions.length > 0) {
+    res.status(409).json({
+      data: null,
+      message: "Kelas yang sedang LIVE tidak boleh dihapus. Akhiri sesi terlebih dahulu.",
+    });
+    return;
+  }
+
+  await prisma.classroom.delete({ where: { id: classroomId } });
+
+  res.json({
+    data: { id: classroomId },
+    message: "Kelas berhasil dihapus",
+  });
+});
+
 export default router;
