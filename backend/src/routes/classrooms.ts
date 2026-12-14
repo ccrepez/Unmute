@@ -33,23 +33,39 @@ router.get("/classrooms", requireAuth, async (req, res) => {
     orderBy: { name: "asc" },
     include: {
       lecturer: { select: { name: true } },
-      sessions: {
-        where: { status: SessionStatus.LIVE },
-        orderBy: { startedAt: "desc" },
+      enrollments: {
+        where: { userId: req.userId! },
         take: 1,
-        select: { id: true },
+        select: { joinedAt: true },
+      },
+      sessions: {
+        orderBy: { startedAt: "desc" },
+        select: { id: true, status: true, startedAt: true },
       },
     },
   });
 
   const data = classrooms
-    .map((classroom) => ({
-      id: classroom.id,
-      name: classroom.name,
-      courseCode: classroom.courseCode,
-      lecturerName: classroom.lecturer.name,
-      liveSessionId: classroom.sessions[0]?.id ?? null,
-    }))
+    .map((classroom) => {
+      const liveSession = classroom.sessions.find((s) => s.status === SessionStatus.LIVE);
+      const latestSessionAt = classroom.sessions[0]?.startedAt ?? null;
+      const joinedAt = classroom.enrollments[0]?.joinedAt ?? null;
+      const latestActivityAt =
+        latestSessionAt && joinedAt
+          ? latestSessionAt > joinedAt
+            ? latestSessionAt
+            : joinedAt
+          : (latestSessionAt ?? joinedAt);
+
+      return {
+        id: classroom.id,
+        name: classroom.name,
+        courseCode: classroom.courseCode,
+        lecturerName: classroom.lecturer.name,
+        liveSessionId: liveSession?.id ?? null,
+        latestActivityAt: latestActivityAt ? latestActivityAt.toISOString() : null,
+      };
+    })
     .sort((a, b) => Number(b.liveSessionId !== null) - Number(a.liveSessionId !== null));
 
   res.json({ data, message: "OK" });

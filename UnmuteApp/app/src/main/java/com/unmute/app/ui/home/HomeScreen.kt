@@ -24,24 +24,34 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -113,6 +123,10 @@ fun HomeScreen(
             state = state,
             onRefresh = viewModel::load,
             onLogout = accountViewModel::logout,
+            onSearchChange = viewModel::onSearchChange,
+            onFilterChange = viewModel::onFilterChange,
+            onSortChange = viewModel::onSortChange,
+            onResetFilters = viewModel::resetFilters,
             onCreateClassroom = onCreateClassroom,
             onJoinClassroom = onJoinClassroom,
             onOpenClassroom = onOpenClassroom,
@@ -245,6 +259,10 @@ private fun LoggedInHomeContent(
     state: HomeUiState,
     onRefresh: () -> Unit,
     onLogout: () -> Unit,
+    onSearchChange: (String) -> Unit,
+    onFilterChange: (ClassroomFilter) -> Unit,
+    onSortChange: (ClassroomSort) -> Unit,
+    onResetFilters: () -> Unit,
     onCreateClassroom: () -> Unit,
     onJoinClassroom: () -> Unit,
     onOpenClassroom: (String) -> Unit,
@@ -335,7 +353,7 @@ private fun LoggedInHomeContent(
             )
             if (state.classrooms.isNotEmpty()) {
                 Text(
-                    "${state.classrooms.size} kelas",
+                    "${state.visibleClassrooms.size} kelas",
                     color = UnmuteMuted,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
@@ -349,6 +367,15 @@ private fun LoggedInHomeContent(
                     modifier = Modifier.size(20.dp),
                 )
             }
+        }
+
+        if (state.classrooms.isNotEmpty()) {
+            ClassroomSearchFilterBar(
+                state = state,
+                onSearchChange = onSearchChange,
+                onFilterChange = onFilterChange,
+                onSortChange = onSortChange,
+            )
         }
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -437,13 +464,49 @@ private fun LoggedInHomeContent(
                     }
                 }
 
+                state.visibleClassrooms.isEmpty() -> {
+                    Column(
+                        Modifier
+                            .align(Alignment.Center)
+                            .padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            "Tidak ada kelas yang cocok",
+                            color = UnmuteInk,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            if (state.filter == ClassroomFilter.LIVE_ONLY && state.liveCount == 0) {
+                                "Saat ini belum ada kelas yang sedang LIVE."
+                            } else {
+                                "Coba ubah kata kunci pencarian atau pilih filter Semua."
+                            },
+                            color = UnmuteMuted,
+                            fontSize = 14.sp,
+                            textAlign = TextAlign.Center,
+                        )
+                        if (state.hasActiveFilter) {
+                            Button(
+                                onClick = onResetFilters,
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = UnmutePurple),
+                            ) {
+                                Text("Tampilkan Semua")
+                            }
+                        }
+                    }
+                }
+
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        itemsIndexed(state.classrooms, key = { _, item -> item.id }) { index, classroom ->
+                        itemsIndexed(state.visibleClassrooms, key = { _, item -> item.id }) { index, classroom ->
                             if (classroom.isLive) {
                                 LiveClassroomCard(
                                     classroom = classroom,
@@ -489,6 +552,174 @@ private fun LoggedInHomeContent(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ClassroomSearchFilterBar(
+    state: HomeUiState,
+    onSearchChange: (String) -> Unit,
+    onFilterChange: (ClassroomFilter) -> Unit,
+    onSortChange: (ClassroomSort) -> Unit,
+) {
+    var sortMenuExpanded by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        OutlinedTextField(
+            value = state.searchQuery,
+            onValueChange = onSearchChange,
+            placeholder = {
+                Text(
+                    "Cari nama kelas atau kode matkul",
+                    color = UnmuteMuted.copy(alpha = 0.7f),
+                    fontSize = 14.sp,
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    Icons.Outlined.Search,
+                    contentDescription = null,
+                    tint = UnmuteMuted,
+                    modifier = Modifier.size(20.dp),
+                )
+            },
+            trailingIcon = {
+                if (state.searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { onSearchChange("") }) {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = "Hapus pencarian",
+                            tint = UnmuteMuted,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = Color.White,
+                unfocusedContainerColor = Color.White,
+                focusedBorderColor = UnmutePurple,
+                unfocusedBorderColor = UnmuteBorder,
+                focusedTextColor = UnmuteInk,
+                unfocusedTextColor = UnmuteInk,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChipPill(
+                label = "Semua · ${state.classrooms.size}",
+                selected = state.filter == ClassroomFilter.ALL,
+                selectedColor = UnmutePurple,
+                onClick = { onFilterChange(ClassroomFilter.ALL) },
+            )
+            FilterChipPill(
+                label = "LIVE · ${state.liveCount}",
+                selected = state.filter == ClassroomFilter.LIVE_ONLY,
+                selectedColor = LiveRed,
+                onClick = { onFilterChange(ClassroomFilter.LIVE_ONLY) },
+            )
+
+            Spacer(Modifier.weight(1f))
+
+            Box {
+                Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(Color.White)
+                        .border(1.dp, UnmuteBorder, CircleShape)
+                        .clickable { sortMenuExpanded = true }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.Sort,
+                        contentDescription = "Urutkan",
+                        tint = UnmutePurpleDark,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = if (state.sort == ClassroomSort.NEWEST) "Terbaru" else "A–Z",
+                        color = UnmuteInk,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = sortMenuExpanded,
+                    onDismissRequest = { sortMenuExpanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                "Terbaru",
+                                fontWeight = if (state.sort == ClassroomSort.NEWEST) FontWeight.Bold else FontWeight.Normal,
+                                color = if (state.sort == ClassroomSort.NEWEST) UnmutePurpleDark else UnmuteInk,
+                            )
+                        },
+                        onClick = {
+                            onSortChange(ClassroomSort.NEWEST)
+                            sortMenuExpanded = false
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                "A–Z",
+                                fontWeight = if (state.sort == ClassroomSort.A_TO_Z) FontWeight.Bold else FontWeight.Normal,
+                                color = if (state.sort == ClassroomSort.A_TO_Z) UnmutePurpleDark else UnmuteInk,
+                            )
+                        },
+                        onClick = {
+                            onSortChange(ClassroomSort.A_TO_Z)
+                            sortMenuExpanded = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterChipPill(
+    label: String,
+    selected: Boolean,
+    selectedColor: Color,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(if (selected) selectedColor else Color.White)
+            .border(
+                width = 1.dp,
+                color = if (selected) selectedColor else UnmuteBorder,
+                shape = CircleShape,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 13.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            color = if (selected) Color.White else UnmuteInk,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
