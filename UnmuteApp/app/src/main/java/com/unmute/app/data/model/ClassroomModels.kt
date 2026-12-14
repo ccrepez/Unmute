@@ -31,6 +31,7 @@ data class ClassroomSummary(
     val courseCode: String,
     val lecturerName: String,
     val liveSessionId: String? = null,
+    val latestActivityAt: String? = null,
 ) {
     val isLive: Boolean get() = !liveSessionId.isNullOrBlank()
 }
