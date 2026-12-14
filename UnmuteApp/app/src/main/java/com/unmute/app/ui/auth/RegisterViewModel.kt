@@ -46,6 +46,12 @@ class RegisterViewModel(
             name.isEmpty() -> "Nama wajib diisi"
             email.isEmpty() -> "Email wajib diisi"
             !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Format email tidak valid"
+            state.role == UserProfile.ROLE_MAHASISWA &&
+                    !email.endsWith("@student.ciputra.ac.id", ignoreCase = true) ->
+                "Email mahasiswa harus menggunakan @student.ciputra.ac.id"
+            state.role == UserProfile.ROLE_DOSEN &&
+                    !email.endsWith("@ciputra.ac.id", ignoreCase = true) ->
+                "Email dosen harus menggunakan @ciputra.ac.id"
             state.password.length < 6 -> "Password minimal 6 karakter"
             state.password != state.confirmPassword -> "Konfirmasi password tidak sama"
             else -> null

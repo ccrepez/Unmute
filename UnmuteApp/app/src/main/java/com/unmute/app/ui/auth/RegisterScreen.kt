@@ -172,7 +172,12 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = state.email,
                 onValueChange = viewModel::onEmailChange,
-                placeholder = { Text("nama@student.ciputra.ac.id", color = UnmuteMuted.copy(alpha = 0.65f)) },
+                placeholder = {
+                    Text(
+                        if (state.role == UserProfile.ROLE_DOSEN) "nama@ciputra.ac.id" else "nama@student.ciputra.ac.id",
+                        color = UnmuteMuted.copy(alpha = 0.65f),
+                    )
+                },
                 leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null, tint = UnmuteMuted) },
                 singleLine = true,
                 enabled = !state.isLoading,
@@ -180,6 +185,13 @@ fun RegisterScreen(
                 colors = fieldColors,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Mahasiswa: @student.ciputra.ac.id \nDosen: @ciputra.ac.id",
+                color = UnmuteMuted,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
             )
 
             Spacer(Modifier.height(14.dp))
