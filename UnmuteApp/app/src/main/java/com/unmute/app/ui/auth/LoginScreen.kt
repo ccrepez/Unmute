@@ -150,8 +150,15 @@ fun LoginScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
             )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Mahasiswa: @student.ciputra.ac.id \nDosen: @ciputra.ac.id",
+                color = UnmuteMuted,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+            )
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(16.dp))
 
             Text("Password", color = UnmuteInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(6.dp))
