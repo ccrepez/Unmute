@@ -6,6 +6,7 @@ import android.speech.SpeechRecognizer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +20,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -41,6 +42,7 @@ import androidx.core.content.ContextCompat
 import com.unmute.app.data.repository.CaptionWriteRepository
 import com.unmute.app.data.repository.TEST_SESSION_ID
 import com.unmute.app.speech.SpeechCaptioner
+import com.unmute.app.ui.components.UnmuteBackButton
 import kotlinx.coroutines.launch
 
 @Composable
@@ -171,10 +173,10 @@ fun SpeechTestScreen(onBack: () -> Unit) {
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        TextButton(onClick = onBack, enabled = !listening) {
-            Text("Kembali")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            UnmuteBackButton(onBack = onBack)
+            Text("Tes Pengenal Suara", style = MaterialTheme.typography.headlineSmall)
         }
-        Text("Tes Pengenal Suara", style = MaterialTheme.typography.headlineSmall)
         Text(statusText, style = MaterialTheme.typography.bodyMedium)
         Text(
             "Terkirim ke sesi \"$TEST_SESSION_ID\": $sentCount kalimat",
