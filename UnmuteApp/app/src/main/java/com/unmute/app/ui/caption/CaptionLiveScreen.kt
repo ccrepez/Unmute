@@ -33,7 +33,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.CheckCircle
@@ -81,6 +80,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.unmute.app.data.repository.CaptionPreferences
+import com.unmute.app.ui.components.UnmuteBackButton
 import com.unmute.app.ui.theme.ContrastYellow
 import com.unmute.app.ui.theme.LiveRed
 import com.unmute.app.ui.theme.UnmuteBorder
@@ -261,9 +261,7 @@ private fun CaptionHeader(
             .padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali", tint = palette.text)
-        }
+        UnmuteBackButton(onBack = onBack, tint = palette.text)
         Column(Modifier.weight(1f)) {
             if (subtitle.isNotBlank()) {
                 Text(
@@ -646,35 +644,38 @@ private fun SessionNotFoundContent(onBack: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(LightPalette.background)
-            .statusBarsPadding()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .statusBarsPadding(),
     ) {
-        Box(
-            Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(UnmutePurpleSoft),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Default.SearchOff, contentDescription = null, tint = UnmutePurple)
+        Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+            UnmuteBackButton(onBack = onBack)
         }
-        Spacer(Modifier.height(16.dp))
-        Text("Sesi tidak ditemukan", color = UnmuteInk, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Sesi ini mungkin sudah dihapus atau belum dimulai dosen.",
-            color = UnmuteMuted,
-            fontSize = 14.sp,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(20.dp))
-        Button(
-            onClick = onBack,
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = UnmutePurple),
-        ) { Text("Kembali ke Kelas") }
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Box(
+                Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(UnmutePurpleSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Default.SearchOff, contentDescription = null, tint = UnmutePurple)
+            }
+            Spacer(Modifier.height(16.dp))
+            Text("Sesi tidak ditemukan", color = UnmuteInk, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Sesi ini mungkin sudah dihapus atau belum dimulai dosen.",
+                color = UnmuteMuted,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 

@@ -25,7 +25,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.unmute.app.ui.theme.UnmuteBorder
+import com.unmute.app.ui.components.UnmuteBackButton
 import com.unmute.app.ui.theme.UnmuteInk
 import com.unmute.app.ui.theme.UnmuteLavenderBottom
 import com.unmute.app.ui.theme.UnmuteLavenderTop
@@ -57,66 +57,71 @@ fun SessionEndedContent(
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(UnmuteLavenderTop, UnmuteLavenderBottom, Color.White)))
             .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .navigationBarsPadding(),
     ) {
-        Spacer(Modifier.weight(1f))
-
-        Box(
+        Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+            UnmuteBackButton(onBack = onBack)
+        }
+        Column(
             Modifier
-                .size(76.dp)
-                .clip(CircleShape)
-                .background(UnmutePurpleSoft),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.AutoMirrored.Outlined.Article,
-                contentDescription = null,
-                tint = UnmutePurple,
-                modifier = Modifier.size(32.dp),
-            )
-        }
-
-        Spacer(Modifier.height(22.dp))
-        Text(
-            "Sesi berakhir. Catatan kuliah sedang disiapkan.",
-            color = UnmuteInk,
-            fontSize = 24.sp,
-            lineHeight = 30.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(10.dp))
-        if (title.isNotBlank()) {
-            Text(title, color = UnmuteMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
-        }
-        val meta = listOfNotNull(
-            subtitle.takeIf { it.isNotBlank() },
-            if (captionCount > 0) "$captionCount kalimat tercatat" else null,
-        ).joinToString(" · ")
-        if (meta.isNotBlank()) {
-            Text(meta, color = UnmuteMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
-        }
-
-        Spacer(Modifier.height(24.dp))
-        PreparingCard()
-
-        Spacer(Modifier.weight(1f))
-
-        Button(
-            onClick = onOpenNotes,
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = UnmutePurple),
-            modifier = Modifier
+                .weight(1f)
                 .fillMaxWidth()
-                .height(52.dp),
+                .padding(start = 24.dp, end = 24.dp, bottom = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Buka Catatan Kuliah", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        }
-        Spacer(Modifier.height(6.dp))
-        TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-            Text("Kembali ke Kelas", color = UnmutePurple, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+
+            Box(
+                Modifier
+                    .size(76.dp)
+                    .clip(CircleShape)
+                    .background(UnmutePurpleSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.Article,
+                    contentDescription = null,
+                    tint = UnmutePurple,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+
+            Spacer(Modifier.height(22.dp))
+            Text(
+                "Sesi berakhir. Catatan kuliah sedang disiapkan.",
+                color = UnmuteInk,
+                fontSize = 24.sp,
+                lineHeight = 30.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(10.dp))
+            if (title.isNotBlank()) {
+                Text(title, color = UnmuteMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
+            }
+            val meta = listOfNotNull(
+                subtitle.takeIf { it.isNotBlank() },
+                if (captionCount > 0) "$captionCount kalimat tercatat" else null,
+            ).joinToString(" · ")
+            if (meta.isNotBlank()) {
+                Text(meta, color = UnmuteMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
+            }
+
+            Spacer(Modifier.height(24.dp))
+            PreparingCard()
+
+            Spacer(Modifier.weight(1f))
+
+            Button(
+                onClick = onOpenNotes,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = UnmutePurple),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+            ) {
+                Text("Buka Catatan Kuliah", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }
