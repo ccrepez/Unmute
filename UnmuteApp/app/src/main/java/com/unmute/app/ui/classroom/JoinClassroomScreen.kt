@@ -301,7 +301,7 @@ fun JoinClassroomScreen(
                         .fillMaxWidth()
                         .height(54.dp),
                 ) {
-                    Text("Kembali ke Beranda", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("Selesai", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
