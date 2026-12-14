@@ -1,10 +1,14 @@
 package com.unmute.app.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.google.firebase.auth.FirebaseAuth
+import com.unmute.app.data.repository.OnboardingPreferences
 import com.unmute.app.ui.auth.LoginScreen
 import com.unmute.app.ui.auth.RegisterScreen
 import com.unmute.app.ui.caption.CaptionLiveScreen
@@ -14,8 +18,12 @@ import com.unmute.app.ui.classroom.JoinClassroomScreen
 import com.unmute.app.ui.home.HomeScreen
 import com.unmute.app.ui.lecturer.LecturerSessionScreen
 import com.unmute.app.ui.notes.LectureNotesScreen
+import com.unmute.app.ui.onboarding.OnboardingScreen
 import com.unmute.app.ui.speechtest.SpeechTestScreen
 import kotlinx.serialization.Serializable
+
+@Serializable
+data object OnboardingRoute
 
 @Serializable
 data object HomeRoute
@@ -50,7 +58,31 @@ data object JoinClassroomRoute
 @Composable
 fun UnmuteNavHost() {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = HomeRoute) {
+    val context = LocalContext.current
+    val onboardingPreferences = remember(context) { OnboardingPreferences(context) }
+    val startDestination: Any = remember {
+        val isSignedIn = runCatching { FirebaseAuth.getInstance().currentUser != null }.getOrDefault(false)
+        if (isSignedIn) {
+            onboardingPreferences.markCompleted()
+            HomeRoute
+        } else if (!onboardingPreferences.hasCompleted()) {
+            OnboardingRoute
+        } else {
+            HomeRoute
+        }
+    }
+
+    NavHost(navController = navController, startDestination = startDestination) {
+        composable<OnboardingRoute> {
+            OnboardingScreen(
+                onFinished = {
+                    onboardingPreferences.markCompleted()
+                    navController.navigate(HomeRoute) {
+                        popUpTo<OnboardingRoute> { inclusive = true }
+                    }
+                },
+            )
+        }
         composable<HomeRoute> {
             HomeScreen(
                 onLogin = { navController.navigate(LoginRoute) },
