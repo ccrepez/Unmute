@@ -57,3 +57,21 @@ data class ClassroomDetail(
 ) {
     val isLive: Boolean get() = !liveSessionId.isNullOrBlank()
 }
+
+@Serializable
+data class UpdateClassroomRequest(
+    val name: String,
+    val courseCode: String,
+)
+
+@Serializable
+data class UpdateClassroomResponse(
+    val id: String,
+    val name: String,
+    val courseCode: String,
+)
+
+@Serializable
+data class DeleteClassroomResponse(
+    val id: String,
+)

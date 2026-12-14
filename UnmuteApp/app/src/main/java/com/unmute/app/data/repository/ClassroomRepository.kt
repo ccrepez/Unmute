@@ -11,6 +11,8 @@ import com.unmute.app.data.remote.ClassroomApiService
 import com.unmute.app.data.remote.RetrofitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.unmute.app.data.model.UpdateClassroomRequest
+import com.unmute.app.data.model.UpdateClassroomResponse
 
 class ClassroomRepository(
     private val api: ClassroomApiService = RetrofitClient.classroomApi,
@@ -52,6 +54,33 @@ class ClassroomRepository(
                 response.data ?: error(response.message.ifBlank { "Gagal bergabung ke kelas" })
             }.recoverCatching { e ->
                 throw Exception(ApiErrorParser.message(e, "Gagal bergabung ke kelas"))
+            }
+        }
+
+    suspend fun updateClassroom(
+        classroomId: String,
+        name: String,
+        courseCode: String,
+    ): Result<UpdateClassroomResponse> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val response = api.updateClassroom(
+                    classroomId,
+                    UpdateClassroomRequest(name = name, courseCode = courseCode),
+                )
+                response.data ?: error(response.message.ifBlank { "Gagal memperbarui kelas" })
+            }.recoverCatching { e ->
+                throw Exception(ApiErrorParser.message(e, "Gagal memperbarui kelas"))
+            }
+        }
+
+    suspend fun deleteClassroom(classroomId: String): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                api.deleteClassroom(classroomId)
+                Unit
+            }.recoverCatching { e ->
+                throw Exception(ApiErrorParser.message(e, "Gagal menghapus kelas"))
             }
         }
 }

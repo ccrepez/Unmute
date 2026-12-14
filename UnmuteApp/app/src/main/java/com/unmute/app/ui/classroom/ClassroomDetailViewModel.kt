@@ -14,6 +14,9 @@ data class ClassroomDetailUiState(
     val isLoading: Boolean = true,
     val detail: ClassroomDetail? = null,
     val error: String? = null,
+    val isSubmitting: Boolean = false,
+    val actionError: String? = null,
+    val isDeleted: Boolean = false,
 )
 
 class ClassroomDetailViewModel(
@@ -26,6 +29,60 @@ class ClassroomDetailViewModel(
 
     init {
         load()
+    }
+
+    fun clearActionError() {
+        _uiState.update { it.copy(actionError = null) }
+    }
+
+    fun updateClassroom(name: String, courseCode: String, onSuccess: () -> Unit) {
+        val cleanName = name.trim()
+        val cleanCode = courseCode.trim()
+        if (cleanName.isEmpty() || cleanCode.isEmpty()) {
+            _uiState.update { it.copy(actionError = "Nama kelas dan kode mata kuliah wajib diisi") }
+            return
+        }
+
+        _uiState.update { it.copy(isSubmitting = true, actionError = null) }
+        viewModelScope.launch {
+            repository.updateClassroom(classroomId, cleanName, cleanCode)
+                .onSuccess { updated ->
+                    _uiState.update { current ->
+                        current.copy(
+                            isSubmitting = false,
+                            detail = current.detail?.copy(
+                                name = updated.name,
+                                courseCode = updated.courseCode,
+                            ),
+                        )
+                    }
+                    onSuccess()
+                }
+                .onFailure { e ->
+                    _uiState.update { it.copy(isSubmitting = false, actionError = e.message) }
+                }
+        }
+    }
+
+    fun deleteClassroom() {
+        val detail = _uiState.value.detail
+        if (detail?.isLive == true) {
+            _uiState.update {
+                it.copy(actionError = "Kelas yang sedang LIVE tidak boleh dihapus. Akhiri sesi terlebih dahulu.")
+            }
+            return
+        }
+
+        _uiState.update { it.copy(isSubmitting = true, actionError = null) }
+        viewModelScope.launch {
+            repository.deleteClassroom(classroomId)
+                .onSuccess {
+                    _uiState.update { it.copy(isSubmitting = false, isDeleted = true) }
+                }
+                .onFailure { e ->
+                    _uiState.update { it.copy(isSubmitting = false, actionError = e.message) }
+                }
+        }
     }
 
     fun load() {
