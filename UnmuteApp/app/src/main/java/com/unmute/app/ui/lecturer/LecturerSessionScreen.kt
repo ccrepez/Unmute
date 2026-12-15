@@ -63,10 +63,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.unmute.app.ui.caption.SessionEndedContent
 import com.unmute.app.ui.components.UnmuteBackButton
 import com.unmute.app.ui.questions.QuestionInbox
+import com.unmute.app.ui.questions.QuestionInboxViewModel
 import com.unmute.app.ui.theme.LiveRed
 import com.unmute.app.ui.theme.UnmuteAmber
 import com.unmute.app.ui.theme.UnmuteAmberSoft
@@ -156,7 +158,6 @@ fun LecturerSessionScreen(
                 hasPermission = hasPermission,
                 onMicButtonClick = { onMicButtonClick() },
                 onEndSession = { viewModel.endSession() },
-                onFinishAnswering = { viewModel.finishAnswering() },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -208,10 +209,14 @@ fun LiveContent(
     hasPermission: Boolean,
     onMicButtonClick: () -> Unit,
     onEndSession: () -> Unit,
-    onFinishAnswering: () -> Unit,
     modifier: Modifier,
 ) {
     val context = LocalContext.current
+    val questionViewModel: QuestionInboxViewModel = viewModel(key = "questions-${state.sessionId}") {
+        QuestionInboxViewModel(state.sessionId)
+    }
+    val questionState by questionViewModel.uiState.collectAsStateWithLifecycle()
+    val answering = questionState.answering
     val available = remember { SpeechRecognizer.isRecognitionAvailable(context) }
     var showEndDialog by remember { mutableStateOf(false) }
 
@@ -219,6 +224,9 @@ fun LiveContent(
         EndSessionDialog(
             onConfirm = {
                 showEndDialog = false
+                if (answering != null) {
+                    questionViewModel.finishAnswering(answering.id)
+                }
                 onEndSession()
             },
             onDismiss = { showEndDialog = false },
@@ -233,7 +241,7 @@ fun LiveContent(
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),
         )
-        QuestionInbox(sessionId = state.sessionId)
+        QuestionInbox(sessionId = state.sessionId, viewModel = questionViewModel)
         Spacer(modifier = Modifier.width(8.dp))
         LiveBadge()
     }
@@ -265,11 +273,11 @@ fun LiveContent(
         Text(state.status, color = UnmuteMuted, fontSize = 13.sp)
     }
 
-    if (state.answeringQuestionId.isNotEmpty()) {
+    if (answering != null) {
         Spacer(modifier = Modifier.height(14.dp))
         AnsweringBanner(
-            questionText = state.answeringQuestionText,
-            onFinish = onFinishAnswering,
+            questionText = answering.text,
+            onFinish = { questionViewModel.finishAnswering(answering.id) },
         )
     }
 

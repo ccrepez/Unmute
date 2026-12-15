@@ -29,8 +29,6 @@ data class LecturerSessionUiState(
     val sentences: List<String> = emptyList(),
     val sentCount: Int = 0,
     val errorMessage: String = "",
-    val answeringQuestionId: String = "",
-    val answeringQuestionText: String = "",
 )
 
 class LecturerSessionViewModel(
@@ -44,7 +42,6 @@ class LecturerSessionViewModel(
     private var nextSeq = 1L
     private var pendingLiveText = ""
     private var liveTextJob: Job? = null
-    private var answerText = ""
 
     var uiState by mutableStateOf(LecturerSessionUiState())
         private set
@@ -87,40 +84,7 @@ class LecturerSessionViewModel(
         clearLiveText()
     }
 
-    fun startAnswering(questionId: String, questionText: String) {
-        if (uiState.answeringQuestionId.isNotEmpty()) {
-            finishAnswering()
-        }
-        answerText = ""
-        uiState = uiState.copy(answeringQuestionId = questionId, answeringQuestionText = questionText)
-        viewModelScope.launch {
-            try {
-                captionRepository.setAnsweringQuestion(uiState.sessionId, questionId)
-            } catch (e: Exception) {
-                uiState = uiState.copy(errorMessage = "Gagal memulai menjawab: ${e.message}")
-            }
-        }
-    }
-
-    fun finishAnswering() {
-        val questionId = uiState.answeringQuestionId
-        if (questionId.isEmpty()) {
-            return
-        }
-        answerText = ""
-        uiState = uiState.copy(answeringQuestionId = "", answeringQuestionText = "")
-        viewModelScope.launch {
-            try {
-                captionRepository.markAnswered(uiState.sessionId, questionId)
-                captionRepository.setAnsweringQuestion(uiState.sessionId, "")
-            } catch (e: Exception) {
-                uiState = uiState.copy(errorMessage = "Gagal menyelesaikan jawaban: ${e.message}")
-            }
-        }
-    }
-
     fun endSession() {
-        finishAnswering()
         captioner.stop()
         uiState = uiState.copy(listening = false, ending = true, errorMessage = "")
         clearLiveText()
@@ -175,17 +139,9 @@ class LecturerSessionViewModel(
         uiState = uiState.copy(sentences = uiState.sentences + text, partial = "")
         val seq = nextSeq
         nextSeq = nextSeq + 1
-        val questionId = uiState.answeringQuestionId
-        if (questionId.isNotEmpty()) {
-            answerText = "$answerText $text".trim()
-        }
-        val answer = answerText
         viewModelScope.launch {
             try {
-                captionRepository.addCaption(uiState.sessionId, seq, text, questionId)
-                if (questionId.isNotEmpty()) {
-                    captionRepository.updateAnswer(uiState.sessionId, questionId, answer)
-                }
+                captionRepository.addCaption(uiState.sessionId, seq, text)
                 captionRepository.updateLiveText(uiState.sessionId, "")
                 uiState = uiState.copy(sentCount = uiState.sentCount + 1)
             } catch (e: Exception) {
