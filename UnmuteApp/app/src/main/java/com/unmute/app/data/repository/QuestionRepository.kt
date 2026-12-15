@@ -63,6 +63,8 @@ class QuestionRepository(
                         text = text,
                         isAnswered = doc.getBoolean("isAnswered") ?: false,
                         createdAtMillis = doc.getTimestamp("createdAt")?.toDate()?.time,
+                        answerStartedAtMillis = doc.getTimestamp("answerStartedAt")?.toDate()?.time,
+                        answeredAtMillis = doc.getTimestamp("answeredAt")?.toDate()?.time,
                     )
                 }
                 trySend(items)
@@ -73,6 +75,39 @@ class QuestionRepository(
     suspend fun markAnswered(sessionId: String, questionId: String) {
         questions(sessionId).document(questionId).update("isAnswered", true).await()
     }
+
+    /**
+     * The lecturer starts answering out loud. Captions written from now on belong to this question.
+     * A question that was still being answered is closed first, so only one answer runs at a time.
+     */
+    suspend fun startAnswering(sessionId: String, questionId: String, previousQuestionId: String?) {
+        val batch = db.batch()
+        if (previousQuestionId != null && previousQuestionId != questionId) {
+            batch.update(
+                questions(sessionId).document(previousQuestionId),
+                mapOf("isAnswered" to true, "answeredAt" to FieldValue.serverTimestamp()),
+            )
+        }
+        batch.update(
+            questions(sessionId).document(questionId),
+            mapOf("answerStartedAt" to FieldValue.serverTimestamp(), "isAnswered" to false),
+        )
+        batch.update(session(sessionId), "activeQuestionId", questionId)
+        batch.commit().await()
+    }
+
+    /** The lecturer is done answering: later captions are no longer part of the answer. */
+    suspend fun finishAnswering(sessionId: String, questionId: String) {
+        val batch = db.batch()
+        batch.update(
+            questions(sessionId).document(questionId),
+            mapOf("isAnswered" to true, "answeredAt" to FieldValue.serverTimestamp()),
+        )
+        batch.update(session(sessionId), "activeQuestionId", FieldValue.delete())
+        batch.commit().await()
+    }
+
+    private fun session(sessionId: String) = db.collection("sessions").document(sessionId)
 
     private fun questions(sessionId: String) =
         db.collection("sessions").document(sessionId).collection("questions")

@@ -83,6 +83,7 @@ import com.unmute.app.ui.theme.UnmuteLavenderBottom
 import com.unmute.app.ui.theme.UnmuteLavenderTop
 import com.unmute.app.ui.theme.UnmuteMuted
 import com.unmute.app.ui.theme.UnmutePurple
+import com.unmute.app.ui.theme.UnmutePurpleMist
 import com.unmute.app.ui.theme.UnmutePurpleDark
 import com.unmute.app.ui.theme.UnmutePurpleSoft
 import java.time.Instant
@@ -857,6 +858,24 @@ private fun QuestionCard(
                 fontSize = 14.sp,
                 lineHeight = 21.sp,
             )
+            question.answerText?.takeIf { it.isNotBlank() }?.let { answer ->
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(UnmutePurpleMist)
+                        .padding(12.dp),
+                ) {
+                    Text(
+                        "Jawaban dosen",
+                        color = UnmutePurple,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(answer, color = UnmuteInk, fontSize = 14.sp, lineHeight = 21.sp)
+                }
+            }
         }
     }
 }

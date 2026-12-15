@@ -24,7 +24,12 @@ class CaptionRepository(
                 }
                 val captions = snapshot?.documents.orEmpty().mapNotNull { doc ->
                     val text = doc.getString("text") ?: return@mapNotNull null
-                    Caption(id = doc.id, seq = doc.getLong("seq") ?: 0L, text = text)
+                    Caption(
+                        id = doc.id,
+                        seq = doc.getLong("seq") ?: 0L,
+                        text = text,
+                        createdAtMillis = doc.getTimestamp("createdAt")?.toDate()?.time,
+                    )
                 }
                 trySend(captions)
             }

@@ -2,7 +2,9 @@ package com.unmute.app.ui.caption
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.unmute.app.data.model.AnswerStatus
 import com.unmute.app.data.model.Caption
+import com.unmute.app.data.model.LiveQuestion
 import com.unmute.app.data.repository.ActiveLiveSession
 import com.unmute.app.data.repository.ActiveLiveSessionStore
 import com.unmute.app.data.repository.CaptionDisplaySettings
@@ -10,6 +12,7 @@ import com.unmute.app.data.repository.CaptionPreferences
 import com.unmute.app.data.repository.CaptionRepository
 import com.unmute.app.data.repository.ClassroomRepository
 import com.unmute.app.data.repository.QuestionRepository
+import com.unmute.app.ui.questions.QuestionAnswers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,7 +37,17 @@ data class CaptionLiveUiState(
     val isSendingQuestion: Boolean = false,
     val questionMessage: QuestionMessage? = null,
     val blockedBy: ActiveLiveSession? = null,
+    val myQuestions: List<LiveQuestion> = emptyList(),
+    val showMyQuestions: Boolean = false,
+    val openThreadId: String? = null,
 ) {
+    val openThread: QuestionThread?
+        get() = openThreadId?.let { id -> myQuestions.firstOrNull { it.id == id } }
+            ?.let { QuestionThread(it, QuestionAnswers.textFor(it, captions)) }
+
+    val isAnyQuestionBeingAnswered: Boolean
+        get() = myQuestions.any { it.answerStatus == AnswerStatus.ANSWERING }
+
     val isEnded: Boolean get() = phase == SessionPhase.ENDED
 
     val paragraph: CaptionParagraphText get() = CaptionParagraphText.from(captions, liveText)
@@ -89,6 +102,9 @@ data class CaptionParagraphText(
 
 data class QuestionMessage(val text: String, val isError: Boolean)
 
+/** One question of the student and the lecturer's answer so far. */
+data class QuestionThread(val question: LiveQuestion, val answerText: String)
+
 class CaptionLiveViewModel(
     private val sessionId: String,
     private val repository: CaptionRepository = CaptionRepository(),
@@ -103,6 +119,7 @@ class CaptionLiveViewModel(
 
     private var loadedClassroomId: String? = null
     private var observing = false
+    private var seenAnsweringIds: Set<String>? = null
 
     init {
         viewModelScope.launch {
@@ -148,6 +165,7 @@ class CaptionLiveViewModel(
     private fun startObserving() {
         if (observing) return
         observing = true
+        observeMyQuestions()
         viewModelScope.launch {
             repository.observeCaptions(sessionId)
                 .catch { e -> _uiState.update { it.copy(error = e.message) } }
@@ -245,6 +263,36 @@ class CaptionLiveViewModel(
     }
 
     fun onQuestionMessageShown() = _uiState.update { it.copy(questionMessage = null) }
+
+    fun openMyQuestions() = _uiState.update { it.copy(showMyQuestions = true, openThreadId = null) }
+
+    fun openThread(questionId: String) = _uiState.update { it.copy(showMyQuestions = true, openThreadId = questionId) }
+
+    fun backToMyQuestions() = _uiState.update { it.copy(openThreadId = null) }
+
+    fun closeMyQuestions() = _uiState.update { it.copy(showMyQuestions = false, openThreadId = null) }
+
+    private fun observeMyQuestions() {
+        val myId = questionRepository.currentAuthor()?.id ?: return
+        viewModelScope.launch {
+            questionRepository.observeQuestions(sessionId)
+                .catch { /* questions are optional on this screen; captions keep working */ }
+                .collect { all ->
+                    val mine = all.filter { it.studentId == myId }
+                    val answering = mine.filter { it.answerStatus == AnswerStatus.ANSWERING }.map { it.id }.toSet()
+                    val newlyAnswering = seenAnsweringIds?.let { seen -> answering - seen }.orEmpty()
+                    seenAnsweringIds = (seenAnsweringIds ?: emptySet()) + answering
+                    _uiState.update { state ->
+                        val autoOpen = newlyAnswering.firstOrNull()
+                        if (autoOpen != null) {
+                            state.copy(myQuestions = mine, showMyQuestions = true, openThreadId = autoOpen)
+                        } else {
+                            state.copy(myQuestions = mine)
+                        }
+                    }
+                }
+        }
+    }
 
     companion object {
         private const val STATUS_ENDED = "ENDED"
