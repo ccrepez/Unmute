@@ -19,6 +19,7 @@ import com.unmute.app.ui.home.HomeScreen
 import com.unmute.app.ui.lecturer.LecturerSessionScreen
 import com.unmute.app.ui.notes.LectureNotesScreen
 import com.unmute.app.ui.onboarding.OnboardingScreen
+import com.unmute.app.ui.profile.ProfileScreen
 import com.unmute.app.ui.speechtest.SpeechTestScreen
 import kotlinx.serialization.Serializable
 
@@ -42,6 +43,9 @@ data object SpeechTestRoute
 
 @Serializable
 data class LecturerSessionRoute(val classroomId: String, val classroomName: String)
+
+@Serializable
+data object ProfileRoute
 
 @Serializable
 data object LoginRoute
@@ -91,6 +95,13 @@ fun UnmuteNavHost() {
                 onOpenClassroom = { classroomId ->
                     navController.navigate(ClassroomDetailRoute(classroomId))
                 },
+                onOpenProfile = { navController.navigate(ProfileRoute) },
+            )
+        }
+        composable<ProfileRoute> {
+            ProfileScreen(
+                onBack = { navController.popBackStack() },
+                onLoggedOut = { navController.popBackStack<HomeRoute>(inclusive = false) },
             )
         }
         composable<ClassroomDetailRoute> { entry ->

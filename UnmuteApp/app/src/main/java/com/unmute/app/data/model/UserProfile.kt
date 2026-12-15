@@ -23,3 +23,8 @@ data class SaveProfileRequest(
     val name: String,
     val role: String,
 )
+
+@Serializable
+data class UpdateNameRequest(
+    val name: String,
+)

@@ -57,4 +57,16 @@ router.get("/users/me", requireAuth, async (req, res) => {
   res.json({ data: req.user, message: "OK" });
 });
 
+router.patch("/users/me", requireAuth, async (req, res) => {
+  const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+
+  if (!name) {
+    res.status(400).json({ data: null, message: "Nama wajib diisi" });
+    return;
+  }
+
+  const updated = await prisma.user.update({ where: { id: req.userId }, data: { name } });
+  res.json({ data: toProfile(updated), message: "Nama berhasil diubah" });
+});
+
 export default router;

@@ -90,6 +90,7 @@ fun HomeScreen(
     onCreateClassroom: () -> Unit,
     onJoinClassroom: () -> Unit,
     onOpenClassroom: (String) -> Unit,
+    onOpenProfile: () -> Unit,
     viewModel: HomeViewModel = viewModel(),
     accountViewModel: AccountViewModel = viewModel(),
 ) {
@@ -130,6 +131,7 @@ fun HomeScreen(
             onCreateClassroom = onCreateClassroom,
             onJoinClassroom = onJoinClassroom,
             onOpenClassroom = onOpenClassroom,
+            onOpenProfile = onOpenProfile,
         )
     }
 }
@@ -266,6 +268,7 @@ private fun LoggedInHomeContent(
     onCreateClassroom: () -> Unit,
     onJoinClassroom: () -> Unit,
     onOpenClassroom: (String) -> Unit,
+    onOpenProfile: () -> Unit,
 ) {
     Column(
         Modifier
@@ -287,7 +290,8 @@ private fun LoggedInHomeContent(
                 Modifier
                     .size(46.dp)
                     .clip(CircleShape)
-                    .background(avatarBg),
+                    .background(avatarBg)
+                    .clickable(onClick = onOpenProfile),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
