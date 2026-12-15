@@ -7,6 +7,7 @@ import com.unmute.app.data.model.LiveSession
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
 
 class CaptionRepository(
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance(),
@@ -28,6 +29,12 @@ class CaptionRepository(
                 trySend(captions)
             }
         awaitClose { registration.remove() }
+    }
+
+    /** One-shot read of a session's status: null when the session does not exist. */
+    suspend fun fetchSessionStatus(sessionId: String): String? {
+        val snapshot = db.collection("sessions").document(sessionId).get().await()
+        return if (snapshot.exists()) snapshot.getString("status") ?: "LIVE" else null
     }
 
     fun observeSession(sessionId: String): Flow<LiveSession?> = callbackFlow {

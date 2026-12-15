@@ -130,6 +130,11 @@ fun UnmuteNavHost() {
                         popUpTo<CaptionLiveRoute> { inclusive = true }
                     }
                 },
+                onOpenSession = { sessionId ->
+                    navController.navigate(CaptionLiveRoute(sessionId)) {
+                        popUpTo<CaptionLiveRoute> { inclusive = true }
+                    }
+                },
             )
         }
         composable<LectureNotesRoute> { entry ->
