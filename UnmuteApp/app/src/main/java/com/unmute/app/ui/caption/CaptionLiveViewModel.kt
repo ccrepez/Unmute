@@ -3,6 +3,8 @@ package com.unmute.app.ui.caption
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unmute.app.data.model.Caption
+import com.unmute.app.data.repository.ActiveLiveSession
+import com.unmute.app.data.repository.ActiveLiveSessionStore
 import com.unmute.app.data.repository.CaptionDisplaySettings
 import com.unmute.app.data.repository.CaptionPreferences
 import com.unmute.app.data.repository.CaptionRepository
@@ -16,7 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
-enum class SessionPhase { LOADING, LIVE, ENDED, NOT_FOUND }
+enum class SessionPhase { LOADING, LIVE, ENDED, NOT_FOUND, BLOCKED }
 
 data class CaptionLiveUiState(
     val phase: SessionPhase = SessionPhase.LOADING,
@@ -31,6 +33,7 @@ data class CaptionLiveUiState(
     val questionDraft: String = "",
     val isSendingQuestion: Boolean = false,
     val questionMessage: QuestionMessage? = null,
+    val blockedBy: ActiveLiveSession? = null,
 ) {
     val isEnded: Boolean get() = phase == SessionPhase.ENDED
 
@@ -92,14 +95,59 @@ class CaptionLiveViewModel(
     private val questionRepository: QuestionRepository = QuestionRepository(),
     private val classroomRepository: ClassroomRepository = ClassroomRepository(),
     private val preferences: CaptionPreferences? = null,
+    private val activeSessionStore: ActiveLiveSessionStore? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(initialState())
     val uiState: StateFlow<CaptionLiveUiState> = _uiState.asStateFlow()
 
     private var loadedClassroomId: String? = null
+    private var observing = false
 
     init {
+        viewModelScope.launch {
+            when (val decision = checkJoin()) {
+                is JoinDecision.Blocked -> _uiState.update {
+                    it.copy(phase = SessionPhase.BLOCKED, blockedBy = decision.activeSession)
+                }
+                JoinDecision.Allow -> startObserving()
+            }
+        }
+    }
+
+    private suspend fun checkJoin(): JoinDecision {
+        val store = activeSessionStore ?: return JoinDecision.Allow
+        val active = store.get()?.takeIf { it.sessionId != sessionId } ?: return JoinDecision.Allow
+        return runCatching {
+            LiveSessionGuard.decide(
+                sessionId = sessionId,
+                sessionStatus = repository.fetchSessionStatus(sessionId),
+                active = active,
+                activeStatus = repository.fetchSessionStatus(active.sessionId),
+            )
+        }.getOrDefault(JoinDecision.Allow)
+    }
+
+    /** Leave the live session the student was following and join this one instead. */
+    fun switchToThisSession() {
+        activeSessionStore?.clear()
+        _uiState.update { it.copy(phase = SessionPhase.LOADING, blockedBy = null) }
+        startObserving()
+    }
+
+    private fun rememberActiveSession(phase: SessionPhase) {
+        val store = activeSessionStore ?: return
+        when (phase) {
+            SessionPhase.LIVE -> store.set(ActiveLiveSession(sessionId, _uiState.value.classroomName))
+            SessionPhase.ENDED, SessionPhase.NOT_FOUND ->
+                if (store.get()?.sessionId == sessionId) store.clear()
+            else -> Unit
+        }
+    }
+
+    private fun startObserving() {
+        if (observing) return
+        observing = true
         viewModelScope.launch {
             repository.observeCaptions(sessionId)
                 .catch { e -> _uiState.update { it.copy(error = e.message) } }
@@ -111,15 +159,18 @@ class CaptionLiveViewModel(
                 .collect { session ->
                     if (session == null) {
                         _uiState.update { it.copy(phase = SessionPhase.NOT_FOUND) }
+                        rememberActiveSession(SessionPhase.NOT_FOUND)
                         return@collect
                     }
+                    val phase = if (session.status == STATUS_ENDED) SessionPhase.ENDED else SessionPhase.LIVE
                     _uiState.update {
                         it.copy(
                             title = session.title,
-                            liveText = if (session.status == STATUS_ENDED) "" else session.liveText,
-                            phase = if (session.status == STATUS_ENDED) SessionPhase.ENDED else SessionPhase.LIVE,
+                            liveText = if (phase == SessionPhase.ENDED) "" else session.liveText,
+                            phase = phase,
                         )
                     }
+                    rememberActiveSession(phase)
                     loadClassroom(session.classroomId)
                 }
         }
@@ -131,6 +182,7 @@ class CaptionLiveViewModel(
         viewModelScope.launch {
             classroomRepository.getClassroomDetail(classroomId).onSuccess { detail ->
                 _uiState.update { it.copy(classroomName = detail.name, courseCode = detail.courseCode) }
+                rememberActiveSession(_uiState.value.phase)
             }
         }
     }

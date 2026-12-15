@@ -80,6 +80,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.unmute.app.data.repository.CaptionPreferences
+import com.unmute.app.data.repository.SharedPrefsActiveLiveSessionStore
 import com.unmute.app.ui.components.UnmuteBackButton
 import com.unmute.app.ui.theme.ContrastYellow
 import com.unmute.app.ui.theme.LiveRed
@@ -133,9 +134,16 @@ fun CaptionLiveScreen(
     sessionId: String,
     onBack: () -> Unit,
     onOpenNotes: () -> Unit = {},
+    onOpenSession: (String) -> Unit = {},
     viewModel: CaptionLiveViewModel = run {
         val context = LocalContext.current
-        viewModel(key = sessionId) { CaptionLiveViewModel(sessionId, preferences = CaptionPreferences(context)) }
+        viewModel(key = sessionId) {
+            CaptionLiveViewModel(
+                sessionId,
+                preferences = CaptionPreferences(context),
+                activeSessionStore = SharedPrefsActiveLiveSessionStore(context),
+            )
+        }
     },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -150,6 +158,16 @@ fun CaptionLiveScreen(
         )
 
         SessionPhase.NOT_FOUND -> SessionNotFoundContent(onBack = onBack)
+
+        SessionPhase.BLOCKED -> {
+            val active = state.blockedBy
+            SessionConflictContent(
+                activeClassroomName = active?.classroomName.orEmpty(),
+                onContinueActive = { active?.let { onOpenSession(it.sessionId) } },
+                onSwitchHere = viewModel::switchToThisSession,
+                onBack = onBack,
+            )
+        }
 
         else -> LiveContent(
             state = state,
