@@ -1,6 +1,7 @@
 package com.unmute.app.data.repository
 
 import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
@@ -32,12 +33,34 @@ class CaptionWriteRepository {
         return seq
     }
 
-    suspend fun addCaption(sessionId: String, seq: Long, text: String) {
+    suspend fun addCaption(sessionId: String, seq: Long, text: String, questionId: String = "") {
         val data = HashMap<String, Any>()
         data["seq"] = seq
         data["text"] = text
         data["createdAt"] = FieldValue.serverTimestamp()
+        if (questionId.isNotEmpty()) {
+            data["questionId"] = questionId
+        }
         captions(sessionId).add(data).await()
+    }
+
+    suspend fun setAnsweringQuestion(sessionId: String, questionId: String) {
+        db.collection("sessions").document(sessionId).update("answeringQuestionId", questionId).await()
+    }
+
+    suspend fun updateAnswer(sessionId: String, questionId: String, answer: String) {
+        question(sessionId, questionId).update("answer", answer).await()
+    }
+
+    suspend fun markAnswered(sessionId: String, questionId: String) {
+        val data = HashMap<String, Any>()
+        data["isAnswered"] = true
+        data["answeredAt"] = FieldValue.serverTimestamp()
+        question(sessionId, questionId).update(data).await()
+    }
+
+    private fun question(sessionId: String, questionId: String): DocumentReference {
+        return db.collection("sessions").document(sessionId).collection("questions").document(questionId)
     }
 
     suspend fun updateLiveText(sessionId: String, text: String) {

@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
@@ -155,6 +156,7 @@ fun LecturerSessionScreen(
                 hasPermission = hasPermission,
                 onMicButtonClick = { onMicButtonClick() },
                 onEndSession = { viewModel.endSession() },
+                onFinishAnswering = { viewModel.finishAnswering() },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -206,6 +208,7 @@ fun LiveContent(
     hasPermission: Boolean,
     onMicButtonClick: () -> Unit,
     onEndSession: () -> Unit,
+    onFinishAnswering: () -> Unit,
     modifier: Modifier,
 ) {
     val context = LocalContext.current
@@ -262,6 +265,14 @@ fun LiveContent(
         Text(state.status, color = UnmuteMuted, fontSize = 13.sp)
     }
 
+    if (state.answeringQuestionId.isNotEmpty()) {
+        Spacer(modifier = Modifier.height(14.dp))
+        AnsweringBanner(
+            questionText = state.answeringQuestionText,
+            onFinish = onFinishAnswering,
+        )
+    }
+
     Spacer(modifier = Modifier.height(14.dp))
 
     CaptionCard(
@@ -288,6 +299,42 @@ fun LiveContent(
         Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(8.dp))
         Text(endButtonText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+fun AnsweringBanner(questionText: String, onFinish: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(UnmutePurpleSoft)
+            .border(1.dp, UnmutePurple, shape)
+            .padding(14.dp),
+    ) {
+        Text(
+            "SEDANG MENJAWAB",
+            color = UnmutePurple,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(questionText, color = UnmuteInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(modifier = Modifier.height(4.dp))
+        Text("Ucapanmu sekarang disimpan sebagai jawaban pertanyaan ini.", color = UnmuteMuted, fontSize = 12.sp)
+        Spacer(modifier = Modifier.height(10.dp))
+        Button(
+            onClick = onFinish,
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = UnmutePurple),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Selesai menjawab", fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
