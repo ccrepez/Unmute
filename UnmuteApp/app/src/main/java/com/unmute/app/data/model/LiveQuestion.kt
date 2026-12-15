@@ -1,5 +1,6 @@
 package com.unmute.app.data.model
 
+/** WAITING: not answered yet. ANSWERING: lecturer pressed Jawab. ANSWERED: done. */
 enum class AnswerStatus { WAITING, ANSWERING, ANSWERED }
 
 data class LiveQuestion(
@@ -19,6 +20,19 @@ data class LiveQuestion(
             else -> AnswerStatus.WAITING
         }
 
-    /** True when the lecturer answered out loud with the Jawab button, so captions hold the answer. */
-    val hasSpokenAnswer: Boolean get() = answerStartedAtMillis != null
+    /**
+     * The lecturer's spoken answer: captions written between pressing Jawab and Selesai menjawab.
+     * While the lecturer is still answering, every caption after Jawab counts.
+     */
+    fun answerCaptions(captions: List<Caption>): List<Caption> {
+        val start = answerStartedAtMillis ?: return emptyList()
+        val end = answeredAtMillis ?: Long.MAX_VALUE
+        return captions.filter { caption ->
+            val at = caption.createdAtMillis ?: return@filter false
+            at in start..end && caption.text.isNotBlank()
+        }
+    }
+
+    fun answerText(captions: List<Caption>): String =
+        answerCaptions(captions).joinToString(" ") { it.text.trim() }
 }

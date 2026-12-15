@@ -28,10 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -44,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,16 +49,14 @@ import androidx.compose.ui.unit.sp
 import com.unmute.app.data.model.AnswerStatus
 import com.unmute.app.data.model.LiveQuestion
 import com.unmute.app.ui.components.UnmuteBackButton
-import com.unmute.app.ui.theme.UnmuteAmber
+import com.unmute.app.ui.questions.AnswerStatusPill
 import com.unmute.app.ui.theme.UnmuteAmberSoft
 import com.unmute.app.ui.theme.UnmuteBorder
-import com.unmute.app.ui.theme.UnmuteGreen
 import com.unmute.app.ui.theme.UnmuteGreenSoft
 import com.unmute.app.ui.theme.UnmuteInk
 import com.unmute.app.ui.theme.UnmuteMuted
 import com.unmute.app.ui.theme.UnmutePurple
 import com.unmute.app.ui.theme.UnmutePurpleMist
-import com.unmute.app.ui.theme.UnmutePurpleSoft
 
 /** Entry point above the question box: the student's own questions and how many are answered. */
 @Composable
@@ -175,7 +169,7 @@ private fun QuestionListContent(questions: List<LiveQuestion>, onOpenThread: (St
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.height(8.dp))
-                    StatusChip(question.answerStatus)
+                    AnswerStatusPill(question.answerStatus)
                 }
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -293,31 +287,6 @@ private fun Bubble(
                 fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
             )
         }
-    }
-}
-
-@Composable
-private fun StatusChip(status: AnswerStatus) {
-    val (icon, text, colors) = when (status) {
-        AnswerStatus.ANSWERED -> Triple(Icons.Filled.Check, "Dijawab", UnmuteGreenSoft to UnmuteGreen)
-        AnswerStatus.ANSWERING -> Triple(Icons.Filled.Mic, "Sedang dijawab", UnmutePurpleSoft to UnmutePurple)
-        AnswerStatus.WAITING -> Triple(Icons.Outlined.Schedule, "Menunggu", UnmuteAmberSoft to UnmuteAmber)
-    }
-    ChipContent(icon, text, colors.first, colors.second)
-}
-
-@Composable
-private fun ChipContent(icon: ImageVector, text: String, background: Color, content: Color) {
-    Row(
-        Modifier
-            .clip(CircleShape)
-            .background(background)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = content, modifier = Modifier.size(12.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(text, color = content, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

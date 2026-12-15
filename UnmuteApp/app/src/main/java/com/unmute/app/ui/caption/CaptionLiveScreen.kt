@@ -39,12 +39,10 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,7 +78,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.unmute.app.data.repository.CaptionPreferences
-import com.unmute.app.data.repository.SharedPrefsActiveLiveSessionStore
+import com.unmute.app.data.repository.ActiveLiveSessionStore
 import com.unmute.app.ui.components.UnmuteBackButton
 import com.unmute.app.ui.theme.ContrastYellow
 import com.unmute.app.ui.theme.LiveRed
@@ -141,7 +139,7 @@ fun CaptionLiveScreen(
             CaptionLiveViewModel(
                 sessionId,
                 preferences = CaptionPreferences(context),
-                activeSessionStore = SharedPrefsActiveLiveSessionStore(context),
+                activeSessionStore = ActiveLiveSessionStore(context),
             )
         }
     },
@@ -678,47 +676,6 @@ private fun QuestionInputBar(
             }
             Spacer(Modifier.width(6.dp))
             Text("Kirim", fontWeight = FontWeight.SemiBold)
-        }
-    }
-}
-
-@Composable
-private fun SessionNotFoundContent(onBack: () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(LightPalette.background)
-            .statusBarsPadding(),
-    ) {
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-            UnmuteBackButton(onBack = onBack)
-        }
-        Column(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Box(
-                Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(UnmutePurpleSoft),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Default.SearchOff, contentDescription = null, tint = UnmutePurple)
-            }
-            Spacer(Modifier.height(16.dp))
-            Text("Sesi tidak ditemukan", color = UnmuteInk, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "Sesi ini mungkin sudah dihapus atau belum dimulai dosen.",
-                color = UnmuteMuted,
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }

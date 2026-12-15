@@ -30,13 +30,13 @@ class QuestionAnswersTest {
 
     @Test
     fun answerIsTheCaptionsBetweenJawabAndSelesai() {
-        val answer = QuestionAnswers.textFor(question(start = 4_000, end = 8_000, answered = true), captions)
+        val answer = question(start = 4_000, end = 8_000, answered = true).answerText(captions)
         assertEquals("Rekursi adalah fungsi yang memanggil dirinya sendiri. Contohnya faktorial.", answer)
     }
 
     @Test
     fun answerKeepsGrowingWhileTheLecturerIsStillAnswering() {
-        val answer = QuestionAnswers.textFor(question(start = 4_000), captions)
+        val answer = question(start = 4_000).answerText(captions)
         assertEquals(
             "Rekursi adalah fungsi yang memanggil dirinya sendiri. Contohnya faktorial. Lanjut ke materi berikutnya.",
             answer,
@@ -45,7 +45,7 @@ class QuestionAnswersTest {
 
     @Test
     fun questionMarkedWithoutJawabHasNoSpokenAnswer() {
-        assertEquals("", QuestionAnswers.textFor(question(answered = true), captions))
+        assertEquals("", question(answered = true).answerText(captions))
     }
 
     @Test

@@ -10,7 +10,7 @@ import {
   buildTranscriptWithAnswers,
   readQuestionsWithAnswers,
   readSessionCaptions,
-} from "./questionAnswers";
+} from "./questionRecap";
 
 const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 

@@ -301,21 +301,7 @@ private fun QuestionCard(
                     fontSize = 11.sp,
                 )
             }
-            when (status) {
-                AnswerStatus.ANSWERED -> StatusPill(
-                    icon = Icons.Filled.Check,
-                    text = "Dijawab",
-                    background = UnmuteGreenSoft,
-                    content = UnmuteGreen,
-                )
-                AnswerStatus.ANSWERING -> StatusPill(
-                    icon = Icons.Filled.Mic,
-                    text = "Sedang dijawab",
-                    background = UnmutePurpleSoft,
-                    content = UnmutePurple,
-                )
-                AnswerStatus.WAITING -> Unit
-            }
+            if (status != AnswerStatus.WAITING) AnswerStatusPill(status)
         }
         Spacer(Modifier.height(8.dp))
         Text(question.text, color = UnmuteInk, fontSize = 14.sp, lineHeight = 20.sp)
@@ -379,8 +365,24 @@ private fun QuestionCard(
     }
 }
 
+/** Small rounded label for a question: Menunggu, Sedang dijawab or Dijawab. Also used on the student side. */
 @Composable
-private fun StatusPill(icon: ImageVector, text: String, background: Color, content: Color) {
+internal fun AnswerStatusPill(status: AnswerStatus) {
+    val (icon, text) = when (status) {
+        AnswerStatus.ANSWERED -> Icons.Filled.Check to "Dijawab"
+        AnswerStatus.ANSWERING -> Icons.Filled.Mic to "Sedang dijawab"
+        AnswerStatus.WAITING -> Icons.Outlined.Schedule to "Menunggu"
+    }
+    val (background, content) = when (status) {
+        AnswerStatus.ANSWERED -> UnmuteGreenSoft to UnmuteGreen
+        AnswerStatus.ANSWERING -> UnmutePurpleSoft to UnmutePurple
+        AnswerStatus.WAITING -> UnmuteAmberSoft to UnmuteAmber
+    }
+    Pill(icon, text, background, content)
+}
+
+@Composable
+private fun Pill(icon: ImageVector, text: String, background: Color, content: Color) {
     Row(
         Modifier
             .clip(CircleShape)
@@ -469,4 +471,26 @@ private val clockFormat = SimpleDateFormat("HH:mm", Locale.forLanguageTag("id-ID
 private fun timeLabel(createdAtMillis: Long?, now: Long): String {
     val relative = relativeTime(createdAtMillis, now)
     return if (createdAtMillis == null) relative else "${clockFormat.format(Date(createdAtMillis))} · $relative"
+}
+
+// --- Formatting helpers ---------------------------------------------------------------------
+
+internal fun initialsOf(name: String): String {
+    val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    return when {
+        parts.isEmpty() -> "?"
+        parts.size == 1 -> parts[0].take(2).uppercase()
+        else -> "${parts[0].first()}${parts[1].first()}".uppercase()
+    }
+}
+
+internal fun relativeTime(createdAtMillis: Long?, nowMillis: Long): String {
+    if (createdAtMillis == null) return "baru saja"
+    val minutes = ((nowMillis - createdAtMillis) / 60_000L).coerceAtLeast(0)
+    return when {
+        minutes < 1 -> "baru saja"
+        minutes < 60 -> "$minutes menit lalu"
+        minutes < 24 * 60 -> "${minutes / 60} jam lalu"
+        else -> "${minutes / (24 * 60)} hari lalu"
+    }
 }
