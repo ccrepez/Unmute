@@ -84,48 +84,46 @@ fun ProfileScreen(
             Text("Profil", color = UnmuteInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
 
-        if (user == null) {
-            return@Column
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(modifier = Modifier.height(8.dp))
-            ProfileHeader(user)
-            Spacer(modifier = Modifier.height(24.dp))
-            ProfileDetails(user, state)
-            Spacer(modifier = Modifier.height(24.dp))
-            OutlinedButton(
-                onClick = { viewModel.openEdit() },
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, UnmutePurple),
+        if (user != null) {
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
+                    .padding(horizontal = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(Icons.Outlined.Edit, contentDescription = null, tint = UnmutePurple, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Edit Nama", color = UnmutePurple, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            Button(
-                onClick = {
-                    viewModel.logout()
-                    onLoggedOut()
-                },
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = LiveRed),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-            ) {
-                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Keluar", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(modifier = Modifier.height(8.dp))
+                ProfileHeader(user)
+                Spacer(modifier = Modifier.height(24.dp))
+                ProfileDetails(user, state)
+                Spacer(modifier = Modifier.height(24.dp))
+                OutlinedButton(
+                    onClick = { viewModel.openEdit() },
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, UnmutePurple),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                ) {
+                    Icon(Icons.Outlined.Edit, contentDescription = null, tint = UnmutePurple, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Edit Nama", color = UnmutePurple, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = {
+                        viewModel.logout()
+                        onLoggedOut()
+                    },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = LiveRed),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Keluar", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }

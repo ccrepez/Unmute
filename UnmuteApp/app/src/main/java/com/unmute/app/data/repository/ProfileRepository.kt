@@ -9,7 +9,10 @@ class ProfileRepository {
 
     suspend fun updateName(name: String): UserProfile {
         val response = api.updateName(UpdateNameRequest(name))
-        val profile = response.data ?: throw Exception(response.message)
+        val profile = response.data
+        if (profile == null) {
+            throw Exception(response.message)
+        }
         CurrentUserStore.set(profile)
         return profile
     }

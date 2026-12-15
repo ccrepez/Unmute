@@ -36,7 +36,11 @@ class ProfileViewModel : ViewModel() {
         uiState = uiState.copy(loadingCount = true)
         viewModelScope.launch {
             val result = classroomRepository.getClassrooms()
-            val count = result.getOrNull()?.size ?: 0
+            val classrooms = result.getOrNull()
+            var count = 0
+            if (classrooms != null) {
+                count = classrooms.size
+            }
             uiState = uiState.copy(loadingCount = false, classCount = count)
         }
     }
