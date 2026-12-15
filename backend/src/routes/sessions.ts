@@ -50,8 +50,16 @@ router.post("/sessions", requireAuth, requireRole(Role.DOSEN), async (req, res) 
   }
 
   const liveSession = await prisma.session.findFirst({
-    where: { classroomId, status: SessionStatus.LIVE },
+    where: { status: SessionStatus.LIVE, classroom: { lecturerId: req.userId } },
+    include: { classroom: true },
   });
+  if (liveSession && liveSession.classroomId !== classroomId) {
+    res.status(409).json({
+      data: null,
+      message: `Kamu masih punya sesi yang berjalan di kelas ${liveSession.classroom.name}. Akhiri sesi itu dulu sebelum memulai sesi baru.`,
+    });
+    return;
+  }
   if (liveSession) {
     res.json({
       data: { id: liveSession.id, title: liveSession.title, status: liveSession.status },
