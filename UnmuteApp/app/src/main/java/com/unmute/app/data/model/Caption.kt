@@ -4,6 +4,7 @@ data class Caption(
     val id: String,
     val seq: Long,
     val text: String,
+    val createdAtMillis: Long? = null,
 )
 
 data class LiveSession(

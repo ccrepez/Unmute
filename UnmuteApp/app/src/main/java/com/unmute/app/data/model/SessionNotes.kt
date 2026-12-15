@@ -45,5 +45,6 @@ data class SessionQuestionItem(
     val studentName: String = "",
     val text: String,
     val isAnswered: Boolean = false,
+    val answerText: String? = null,
     val createdAt: String = "",
 )

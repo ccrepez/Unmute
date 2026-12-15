@@ -53,6 +53,7 @@ router.get("/sessions/:id/questions", requireAuth, async (req, res) => {
       studentName: question.student.name,
       text: question.text,
       isAnswered: question.isAnswered,
+      answerText: question.answerText,
       createdAt: question.createdAt,
     })),
     message: "OK",

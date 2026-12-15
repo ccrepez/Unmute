@@ -34,6 +34,7 @@ export function buildLectureNotesPrompt(
     "Tugasmu:",
     "1. Baca transkrip mentah perkuliahan dan daftar pertanyaan mahasiswa di bawah ini.",
     "2. Rapikan tanda baca dan ejaan pada transkrip (jangan mengarang fakta baru yang tidak diucapkan dosen).",
+    '   Pertahankan baris yang diawali "Pertanyaan dari" dan "Jawaban dosen:" beserta paragrafnya, karena itu menandai tanya-jawab di kelas.',
     "3. Buat ringkasan terstruktur dalam format JSON VALID (tanpa markdown, tanpa ```json, tanpa teks tambahan di luar JSON).",
     "",
     "Struktur JSON yang WAJIB dikembalikan:",

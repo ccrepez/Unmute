@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Schedule
@@ -47,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.unmute.app.data.model.AnswerStatus
 import com.unmute.app.data.model.LiveQuestion
 import com.unmute.app.ui.theme.UnmuteAmber
 import com.unmute.app.ui.theme.UnmuteAmberSoft
@@ -95,6 +98,8 @@ fun QuestionInbox(
             QuestionList(
                 state = state,
                 onMarkAnswered = viewModel::markAnswered,
+                onAnswer = viewModel::startAnswering,
+                onFinishAnswer = viewModel::finishAnswering,
             )
         }
     }
@@ -149,6 +154,8 @@ fun QuestionBadgeButton(count: Int, onClick: () -> Unit, modifier: Modifier = Mo
 private fun QuestionList(
     state: QuestionInboxUiState,
     onMarkAnswered: (String) -> Unit,
+    onAnswer: (String) -> Unit,
+    onFinishAnswer: (String) -> Unit,
 ) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -174,7 +181,7 @@ private fun QuestionList(
             Icon(Icons.Outlined.Info, contentDescription = null, tint = UnmuteMuted, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(6.dp))
             Text(
-                "Jawab secara lisan, jawabanmu ikut tampil di caption.",
+                "Tekan Jawab lalu bicara. Ucapanmu dikirim sebagai jawaban ke mahasiswa.",
                 color = UnmuteMuted,
                 fontSize = 12.sp,
             )
@@ -199,6 +206,8 @@ private fun QuestionList(
                         now = now,
                         isMarking = question.id in state.markingIds,
                         onMarkAnswered = { onMarkAnswered(question.id) },
+                        onAnswer = { onAnswer(question.id) },
+                        onFinishAnswer = { onFinishAnswer(question.id) },
                     )
                 }
                 if (state.answered.isNotEmpty()) {
@@ -212,7 +221,14 @@ private fun QuestionList(
                         )
                     }
                     items(state.answered, key = { it.id }) { question ->
-                        QuestionCard(question = question, now = now, isMarking = false, onMarkAnswered = {})
+                        QuestionCard(
+                            question = question,
+                            now = now,
+                            isMarking = false,
+                            onMarkAnswered = {},
+                            onAnswer = {},
+                            onFinishAnswer = {},
+                        )
                     }
                 }
             }
@@ -252,14 +268,21 @@ private fun QuestionCard(
     now: Long,
     isMarking: Boolean,
     onMarkAnswered: () -> Unit,
+    onAnswer: () -> Unit,
+    onFinishAnswer: () -> Unit,
 ) {
     val shape = RoundedCornerShape(16.dp)
+    val status = question.answerStatus
     Column(
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (question.isAnswered) UnmutePurpleMist else Color.White)
-            .border(1.dp, UnmuteBorder, shape)
+            .background(if (status == AnswerStatus.ANSWERED) UnmutePurpleMist else Color.White)
+            .border(
+                if (status == AnswerStatus.ANSWERING) 2.dp else 1.dp,
+                if (status == AnswerStatus.ANSWERING) UnmutePurple else UnmuteBorder,
+                shape,
+            )
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -278,48 +301,121 @@ private fun QuestionCard(
                     fontSize = 11.sp,
                 )
             }
-            if (question.isAnswered) {
-                Row(
-                    Modifier
-                        .clip(CircleShape)
-                        .background(UnmuteGreenSoft)
-                        .padding(horizontal = 8.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Filled.Check, null, tint = UnmuteGreen, modifier = Modifier.size(12.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Dijawab", color = UnmuteGreen, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                }
+            when (status) {
+                AnswerStatus.ANSWERED -> StatusPill(
+                    icon = Icons.Filled.Check,
+                    text = "Dijawab",
+                    background = UnmuteGreenSoft,
+                    content = UnmuteGreen,
+                )
+                AnswerStatus.ANSWERING -> StatusPill(
+                    icon = Icons.Filled.Mic,
+                    text = "Sedang dijawab",
+                    background = UnmutePurpleSoft,
+                    content = UnmutePurple,
+                )
+                AnswerStatus.WAITING -> Unit
             }
         }
         Spacer(Modifier.height(8.dp))
         Text(question.text, color = UnmuteInk, fontSize = 14.sp, lineHeight = 20.sp)
-        if (!question.isAnswered) {
-            Spacer(Modifier.height(10.dp))
-            Button(
-                onClick = onMarkAnswered,
-                enabled = !isMarking,
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = UnmutePurpleSoft,
-                    contentColor = UnmutePurple,
-                    disabledContainerColor = UnmutePurpleSoft,
-                    disabledContentColor = UnmutePurple,
-                ),
-                elevation = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(40.dp),
-            ) {
-                if (isMarking) {
-                    CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = UnmutePurple)
-                } else {
-                    Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+
+        when (status) {
+            AnswerStatus.WAITING -> {
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = onAnswer,
+                        enabled = !isMarking,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = UnmutePurple),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(40.dp),
+                    ) {
+                        Icon(Icons.Filled.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Jawab", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    SoftButton(
+                        text = "Sudah dijawab",
+                        isLoading = isMarking,
+                        onClick = onMarkAnswered,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
-                Spacer(Modifier.width(6.dp))
-                Text("Sudah dijawab", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
+
+            AnswerStatus.ANSWERING -> {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Silakan bicara. Ucapanmu sekarang dikirim sebagai jawaban pertanyaan ini.",
+                    color = UnmutePurple,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                )
+                Spacer(Modifier.height(10.dp))
+                Button(
+                    onClick = onFinishAnswer,
+                    enabled = !isMarking,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = UnmutePurple),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(40.dp),
+                ) {
+                    if (isMarking) {
+                        CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = Color.White)
+                    } else {
+                        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    Text("Selesai menjawab", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+
+            AnswerStatus.ANSWERED -> Unit
         }
+    }
+}
+
+@Composable
+private fun StatusPill(icon: ImageVector, text: String, background: Color, content: Color) {
+    Row(
+        Modifier
+            .clip(CircleShape)
+            .background(background)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = content, modifier = Modifier.size(12.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(text, color = content, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun SoftButton(text: String, isLoading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        enabled = !isLoading,
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = UnmutePurpleSoft,
+            contentColor = UnmutePurple,
+            disabledContainerColor = UnmutePurpleSoft,
+            disabledContentColor = UnmutePurple,
+        ),
+        elevation = null,
+        modifier = modifier.height(40.dp),
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = UnmutePurple)
+        } else {
+            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 

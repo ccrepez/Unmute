@@ -178,6 +178,17 @@ fun CaptionLiveScreen(
             onDraftChange = viewModel::onQuestionChange,
             onSend = viewModel::submitQuestion,
             onMessageShown = viewModel::onQuestionMessageShown,
+            onOpenMyQuestions = viewModel::openMyQuestions,
+        )
+    }
+
+    if (state.showMyQuestions && state.phase != SessionPhase.BLOCKED) {
+        MyQuestionsSheet(
+            questions = state.myQuestions,
+            thread = state.openThread,
+            onOpenThread = viewModel::openThread,
+            onBackToList = viewModel::backToMyQuestions,
+            onDismiss = viewModel::closeMyQuestions,
         )
     }
 }
@@ -192,6 +203,7 @@ private fun LiveContent(
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
     onMessageShown: () -> Unit,
+    onOpenMyQuestions: () -> Unit,
 ) {
     val palette = if (state.highContrast) ContrastPalette else LightPalette
     LightStatusBarIcons(enabled = !state.highContrast)
@@ -248,6 +260,20 @@ private fun LiveContent(
                     .padding(top = 10.dp),
             ) {
                 state.questionMessage?.let { QuestionToast(it) }
+            }
+        }
+
+        if (state.myQuestions.isNotEmpty()) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp),
+            ) {
+                MyQuestionsPill(
+                    questions = state.myQuestions,
+                    highContrast = state.highContrast,
+                    onClick = onOpenMyQuestions,
+                )
             }
         }
 

@@ -6,6 +6,11 @@ import {
   LectureNotesSummary,
   PromptQuestion,
 } from "./notesPrompt";
+import {
+  buildTranscriptWithAnswers,
+  readQuestionsWithAnswers,
+  readSessionCaptions,
+} from "./questionAnswers";
 
 const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
@@ -16,21 +21,10 @@ interface GeminiParsedResponse extends LectureNotesSummary {
 const activeGenerations = new Set<string>();
 
 async function readFirestoreTranscript(sessionId: string): Promise<string> {
-  const snapshot = await firestore
-    .collection("sessions")
-    .doc(sessionId)
-    .collection("captions")
-    .orderBy("seq", "asc")
-    .get();
-
-  const parts: string[] = [];
-  for (const doc of snapshot.docs) {
-    const text = doc.data().text;
-    if (typeof text === "string" && text.trim()) {
-      parts.push(text.trim());
-    }
-  }
-  return parts.join(" ");
+  // Questions the lecturer answered with the Jawab button appear right before their answer.
+  const captions = await readSessionCaptions(sessionId);
+  const questions = await readQuestionsWithAnswers(sessionId, captions);
+  return buildTranscriptWithAnswers(captions, questions);
 }
 
 async function readSessionQuestions(sessionId: string): Promise<PromptQuestion[]> {
