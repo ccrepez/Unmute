@@ -65,6 +65,7 @@ class QuestionRepository(
                         createdAtMillis = doc.getTimestamp("createdAt")?.toDate()?.time,
                         answerStartedAtMillis = doc.getTimestamp("answerStartedAt")?.toDate()?.time,
                         answeredAtMillis = doc.getTimestamp("answeredAt")?.toDate()?.time,
+                        savedAnswerText = doc.getString("answerText").orEmpty(),
                     )
                 }
                 trySend(items)
@@ -96,15 +97,36 @@ class QuestionRepository(
         batch.commit().await()
     }
 
-    /** The lecturer is done answering: later captions are no longer part of the answer. */
+    /**
+     * The lecturer is done answering. The spoken answer (captions since Jawab plus the sentence still
+     * being spoken) is saved as answerText, so the student's chat shows it even if the last sentence
+     * lands after Selesai was pressed.
+     */
     suspend fun finishAnswering(sessionId: String, questionId: String) {
+        val answerText = spokenAnswerSoFar(sessionId, questionId)
         val batch = db.batch()
         batch.update(
             questions(sessionId).document(questionId),
-            mapOf("isAnswered" to true, "answeredAt" to FieldValue.serverTimestamp()),
+            mapOf(
+                "isAnswered" to true,
+                "answeredAt" to FieldValue.serverTimestamp(),
+                "answerText" to answerText,
+            ),
         )
         batch.update(session(sessionId), "activeQuestionId", FieldValue.delete())
         batch.commit().await()
+    }
+
+    private suspend fun spokenAnswerSoFar(sessionId: String, questionId: String): String {
+        val startedAt = questions(sessionId).document(questionId).get().await()
+            .getTimestamp("answerStartedAt") ?: return ""
+        val sentences = session(sessionId).collection("captions")
+            .whereGreaterThanOrEqualTo("createdAt", startedAt)
+            .orderBy("createdAt", Query.Direction.ASCENDING)
+            .get().await()
+            .documents.mapNotNull { it.getString("text")?.trim() }
+        val stillSpeaking = session(sessionId).get().await().getString("liveText").orEmpty().trim()
+        return (sentences + stillSpeaking).filter { it.isNotEmpty() }.joinToString(" ")
     }
 
     private fun session(sessionId: String) = db.collection("sessions").document(sessionId)

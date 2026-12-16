@@ -12,6 +12,8 @@ data class LiveQuestion(
     val createdAtMillis: Long?,
     val answerStartedAtMillis: Long? = null,
     val answeredAtMillis: Long? = null,
+    /** Saved by the lecturer's phone when they press Selesai menjawab. */
+    val savedAnswerText: String = "",
 ) {
     val answerStatus: AnswerStatus
         get() = when {
@@ -33,6 +35,14 @@ data class LiveQuestion(
         }
     }
 
-    fun answerText(captions: List<Caption>): String =
-        answerCaptions(captions).joinToString(" ") { it.text.trim() }
+    /**
+     * The answer to show in the chat: the saved text once the lecturer is done, otherwise the
+     * captions so far plus [liveText], the sentence the lecturer is still saying.
+     */
+    fun answerText(captions: List<Caption>, liveText: String = ""): String {
+        if (savedAnswerText.isNotBlank()) return savedAnswerText.trim()
+        val spoken = answerCaptions(captions).map { it.text.trim() }
+        val live = liveText.trim().takeIf { answerStatus == AnswerStatus.ANSWERING && it.isNotEmpty() }
+        return (spoken + listOfNotNull(live)).joinToString(" ")
+    }
 }

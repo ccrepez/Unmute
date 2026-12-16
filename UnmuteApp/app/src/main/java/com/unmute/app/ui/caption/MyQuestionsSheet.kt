@@ -226,7 +226,7 @@ private fun ThreadContent(thread: QuestionThread, onBackToList: () -> Unit) {
 
             question.answerStatus == AnswerStatus.ANSWERED -> Bubble(
                 label = "Dosen",
-                text = "Dosen menandai pertanyaan ini sudah dijawab. Jawabannya ada di caption kuliah.",
+                text = "Dosen menandai pertanyaan ini sudah dijawab tanpa rekaman suara.",
                 alignEnd = false,
                 background = UnmuteGreenSoft,
                 content = UnmuteInk,
