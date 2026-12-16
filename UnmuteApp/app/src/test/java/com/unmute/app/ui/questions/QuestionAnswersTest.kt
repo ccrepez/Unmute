@@ -64,4 +64,18 @@ class QuestionAnswersTest {
         assertEquals("b", state.answering?.id)
         assertNull(QuestionInboxUiState(questions = listOf(waiting)).answering)
     }
+
+    @Test
+    fun savedAnswerFromTheLecturerIsShownInTheChat() {
+        val answer = question(start = 4_000, end = 8_000, answered = true)
+            .copy(savedAnswerText = "Rekursi memanggil dirinya sendiri, contohnya faktorial.")
+            .answerText(captions)
+        assertEquals("Rekursi memanggil dirinya sendiri, contohnya faktorial.", answer)
+    }
+
+    @Test
+    fun sentenceStillBeingSpokenIsAddedWhileAnswering() {
+        val answer = question(start = 11_000).answerText(captions, liveText = "Jadi begitu")
+        assertEquals("Lanjut ke materi berikutnya. Jadi begitu", answer)
+    }
 }

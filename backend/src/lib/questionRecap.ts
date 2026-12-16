@@ -109,9 +109,13 @@ export async function readQuestionsWithAnswers(
       answeredAt: toDate(data.answeredAt),
       answerText: "",
     };
-    question.answerText = captionsForAnswer(question, sessionCaptions)
-      .map((caption) => caption.text)
-      .join(" ");
+    // The lecturer's phone saves the spoken answer on Selesai menjawab; older questions fall back to the caption window.
+    const savedAnswer = typeof data.answerText === "string" ? data.answerText.trim() : "";
+    question.answerText =
+      savedAnswer ||
+      captionsForAnswer(question, sessionCaptions)
+        .map((caption) => caption.text)
+        .join(" ");
     questions.push(question);
   }
   return questions.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());

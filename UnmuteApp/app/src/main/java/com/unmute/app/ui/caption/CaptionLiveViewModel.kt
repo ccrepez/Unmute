@@ -52,7 +52,7 @@ data class CaptionLiveUiState(
 
     val openThread: QuestionThread?
         get() = myQuestions.firstOrNull { it.id == openThreadId }
-            ?.let { QuestionThread(it, it.answerText(captions)) }
+            ?.let { QuestionThread(it, it.answerText(captions, liveText)) }
 
     val canSendQuestion: Boolean
         get() = phase == SessionPhase.LIVE &&
