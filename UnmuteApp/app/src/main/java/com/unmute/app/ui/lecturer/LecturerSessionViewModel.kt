@@ -29,6 +29,7 @@ data class LecturerSessionUiState(
     val sentences: List<String> = emptyList(),
     val sentCount: Int = 0,
     val errorMessage: String = "",
+    val savingAnswer: Boolean = false,
 )
 
 class LecturerSessionViewModel(
@@ -42,6 +43,8 @@ class LecturerSessionViewModel(
     private var nextSeq = 1L
     private var pendingLiveText = ""
     private var liveTextJob: Job? = null
+    private var finishAnswer: (() -> Unit)? = null
+    private var finishAnswerJob: Job? = null
 
     var uiState by mutableStateOf(LecturerSessionUiState())
         private set
@@ -79,9 +82,35 @@ class LecturerSessionViewModel(
     }
 
     fun pauseListening() {
+        runFinishAnswer()
         captioner.stop()
         uiState = uiState.copy(listening = false, partial = "")
         clearLiveText()
+    }
+
+    fun finishAnswerAfterSentence(onFinish: () -> Unit) {
+        if (uiState.partial.isEmpty()) {
+            onFinish()
+            return
+        }
+        finishAnswer = onFinish
+        uiState = uiState.copy(savingAnswer = true)
+        finishAnswerJob = viewModelScope.launch {
+            delay(5000)
+            runFinishAnswer()
+        }
+    }
+
+    private fun runFinishAnswer() {
+        val onFinish = finishAnswer
+        if (onFinish == null) {
+            return
+        }
+        finishAnswer = null
+        finishAnswerJob?.cancel()
+        finishAnswerJob = null
+        uiState = uiState.copy(savingAnswer = false)
+        onFinish()
     }
 
     fun endSession() {
@@ -142,10 +171,12 @@ class LecturerSessionViewModel(
         viewModelScope.launch {
             try {
                 captionRepository.addCaption(uiState.sessionId, seq, text)
+                runFinishAnswer()
                 captionRepository.updateLiveText(uiState.sessionId, "")
                 uiState = uiState.copy(sentCount = uiState.sentCount + 1)
             } catch (e: Exception) {
                 uiState = uiState.copy(errorMessage = "Caption gagal terkirim: ${e.message}")
+                runFinishAnswer()
             }
         }
     }

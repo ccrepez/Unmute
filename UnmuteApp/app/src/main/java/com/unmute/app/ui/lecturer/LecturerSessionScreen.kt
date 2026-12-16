@@ -158,6 +158,7 @@ fun LecturerSessionScreen(
                 hasPermission = hasPermission,
                 onMicButtonClick = { onMicButtonClick() },
                 onEndSession = { viewModel.endSession() },
+                onFinishAnswer = { onFinish -> viewModel.finishAnswerAfterSentence(onFinish) },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -209,6 +210,7 @@ fun LiveContent(
     hasPermission: Boolean,
     onMicButtonClick: () -> Unit,
     onEndSession: () -> Unit,
+    onFinishAnswer: (() -> Unit) -> Unit,
     modifier: Modifier,
 ) {
     val context = LocalContext.current
@@ -277,7 +279,8 @@ fun LiveContent(
         Spacer(modifier = Modifier.height(14.dp))
         AnsweringBanner(
             questionText = answering.text,
-            onFinish = { questionViewModel.finishAnswering(answering.id) },
+            saving = state.savingAnswer,
+            onFinish = { onFinishAnswer { questionViewModel.finishAnswering(answering.id) } },
         )
     }
 
@@ -311,7 +314,7 @@ fun LiveContent(
 }
 
 @Composable
-fun AnsweringBanner(questionText: String, onFinish: () -> Unit) {
+fun AnsweringBanner(questionText: String, saving: Boolean, onFinish: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Column(
         modifier = Modifier
@@ -333,15 +336,20 @@ fun AnsweringBanner(questionText: String, onFinish: () -> Unit) {
         Spacer(modifier = Modifier.height(4.dp))
         Text("Ucapanmu sekarang disimpan sebagai jawaban pertanyaan ini.", color = UnmuteMuted, fontSize = 12.sp)
         Spacer(modifier = Modifier.height(10.dp))
+        var buttonText = "Selesai menjawab"
+        if (saving) {
+            buttonText = "Menyimpan jawaban..."
+        }
         Button(
             onClick = onFinish,
+            enabled = !saving,
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = UnmutePurple),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Selesai menjawab", fontWeight = FontWeight.SemiBold)
+            Text(buttonText, fontWeight = FontWeight.SemiBold)
         }
     }
 }
