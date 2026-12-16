@@ -6,11 +6,11 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
-import com.unmute.app.data.model.SaveProfileRequest
-import com.unmute.app.data.model.UserProfile
 import com.unmute.app.data.remote.ApiErrorParser
 import com.unmute.app.data.remote.RetrofitClient
 import com.unmute.app.data.remote.UserApiService
+import com.unmute.app.model.SaveProfileRequest
+import com.unmute.app.model.UserProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

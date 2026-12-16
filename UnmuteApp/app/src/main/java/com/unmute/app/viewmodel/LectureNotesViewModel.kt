@@ -1,10 +1,10 @@
-package com.unmute.app.ui.notes
+package com.unmute.app.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.unmute.app.data.model.SessionNotes
-import com.unmute.app.data.model.SessionQuestionItem
 import com.unmute.app.data.repository.NotesRepository
+import com.unmute.app.model.SessionNotes
+import com.unmute.app.model.SessionQuestionItem
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

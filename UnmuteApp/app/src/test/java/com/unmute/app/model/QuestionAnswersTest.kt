@@ -1,8 +1,6 @@
-package com.unmute.app.ui.questions
+package com.unmute.app.model
 
-import com.unmute.app.data.model.AnswerStatus
-import com.unmute.app.data.model.Caption
-import com.unmute.app.data.model.LiveQuestion
+import com.unmute.app.viewmodel.QuestionInboxUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

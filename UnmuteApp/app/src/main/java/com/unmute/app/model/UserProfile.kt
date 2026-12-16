@@ -1,4 +1,4 @@
-package com.unmute.app.data.model
+package com.unmute.app.model
 
 import kotlinx.serialization.Serializable
 

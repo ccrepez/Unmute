@@ -1,11 +1,11 @@
 package com.unmute.app.data.repository
 
-import com.unmute.app.data.model.RegenerateNotesResponse
-import com.unmute.app.data.model.SessionNotes
-import com.unmute.app.data.model.SessionQuestionItem
 import com.unmute.app.data.remote.ApiErrorParser
 import com.unmute.app.data.remote.NotesApiService
 import com.unmute.app.data.remote.RetrofitClient
+import com.unmute.app.model.RegenerateNotesResponse
+import com.unmute.app.model.SessionNotes
+import com.unmute.app.model.SessionQuestionItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

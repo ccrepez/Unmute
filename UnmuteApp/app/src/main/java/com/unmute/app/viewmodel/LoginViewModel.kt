@@ -1,9 +1,9 @@
-package com.unmute.app.ui.auth
+package com.unmute.app.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.unmute.app.data.model.UserProfile
 import com.unmute.app.data.repository.AuthRepository
+import com.unmute.app.model.UserProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

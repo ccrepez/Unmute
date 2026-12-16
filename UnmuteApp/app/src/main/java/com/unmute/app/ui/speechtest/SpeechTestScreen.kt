@@ -41,8 +41,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.unmute.app.data.repository.CaptionWriteRepository
 import com.unmute.app.data.repository.TEST_SESSION_ID
-import com.unmute.app.speech.SpeechCaptioner
 import com.unmute.app.ui.components.UnmuteBackButton
+import com.unmute.app.util.SpeechCaptioner
 import kotlinx.coroutines.launch
 
 @Composable

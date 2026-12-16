@@ -46,8 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.unmute.app.data.model.UserProfile
 import com.unmute.app.data.repository.CurrentUserStore
+import com.unmute.app.model.UserProfile
 import com.unmute.app.ui.components.UnmuteBackButton
 import com.unmute.app.ui.theme.LiveRed
 import com.unmute.app.ui.theme.UnmuteBorder
@@ -58,6 +58,9 @@ import com.unmute.app.ui.theme.UnmuteMuted
 import com.unmute.app.ui.theme.UnmutePurple
 import com.unmute.app.ui.theme.UnmutePurpleDark
 import com.unmute.app.ui.theme.UnmutePurpleSoft
+import com.unmute.app.util.initialsOf
+import com.unmute.app.viewmodel.ProfileUiState
+import com.unmute.app.viewmodel.ProfileViewModel
 
 @Composable
 fun ProfileScreen(

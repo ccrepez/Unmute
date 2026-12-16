@@ -1,4 +1,4 @@
-package com.unmute.app.speech
+package com.unmute.app.util
 
 import android.content.Context
 import android.content.Intent

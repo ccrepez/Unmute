@@ -1,4 +1,4 @@
-package com.unmute.app.data.model
+package com.unmute.app.model
 
 /** WAITING: not answered yet. ANSWERING: lecturer pressed Jawab. ANSWERED: done. */
 enum class AnswerStatus { WAITING, ANSWERING, ANSWERED }

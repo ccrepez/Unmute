@@ -1,4 +1,4 @@
-package com.unmute.app.ui.caption
+package com.unmute.app.viewmodel
 
 import com.unmute.app.data.repository.ActiveLiveSession
 import org.junit.Assert.assertEquals

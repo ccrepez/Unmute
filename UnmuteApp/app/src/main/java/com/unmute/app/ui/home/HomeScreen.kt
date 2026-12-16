@@ -66,9 +66,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.unmute.app.data.model.ClassroomSummary
-import com.unmute.app.data.model.UserProfile
 import com.unmute.app.data.repository.CurrentUserStore
+import com.unmute.app.model.ClassroomSummary
+import com.unmute.app.model.UserProfile
 import com.unmute.app.ui.auth.AccountViewModel
 import com.unmute.app.ui.theme.LiveRed
 import com.unmute.app.ui.theme.UnmuteBorder
@@ -82,6 +82,11 @@ import com.unmute.app.ui.theme.UnmutePurple
 import com.unmute.app.ui.theme.UnmutePurpleDark
 import com.unmute.app.ui.theme.UnmutePurpleMist
 import com.unmute.app.ui.theme.UnmutePurpleSoft
+import com.unmute.app.util.initialsOf
+import com.unmute.app.viewmodel.ClassroomFilter
+import com.unmute.app.viewmodel.ClassroomSort
+import com.unmute.app.viewmodel.HomeUiState
+import com.unmute.app.viewmodel.HomeViewModel
 import java.time.LocalTime
 
 @Composable

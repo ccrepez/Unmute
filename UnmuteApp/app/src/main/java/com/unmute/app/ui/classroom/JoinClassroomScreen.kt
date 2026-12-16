@@ -60,6 +60,7 @@ import com.unmute.app.ui.theme.UnmuteMuted
 import com.unmute.app.ui.theme.UnmutePurple
 import com.unmute.app.ui.theme.UnmutePurpleDark
 import com.unmute.app.ui.theme.UnmutePurpleSoft
+import com.unmute.app.viewmodel.JoinClassroomViewModel
 
 @Composable
 fun JoinClassroomScreen(

@@ -1,6 +1,8 @@
-package com.unmute.app.ui.questions
+package com.unmute.app.viewmodel
 
-import com.unmute.app.data.model.LiveQuestion
+import com.unmute.app.model.LiveQuestion
+import com.unmute.app.util.initialsOf
+import com.unmute.app.util.relativeTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

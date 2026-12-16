@@ -27,10 +27,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
@@ -68,7 +68,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.unmute.app.ui.caption.SessionEndedContent
 import com.unmute.app.ui.components.UnmuteBackButton
 import com.unmute.app.ui.questions.QuestionInbox
-import com.unmute.app.ui.questions.QuestionInboxViewModel
 import com.unmute.app.ui.theme.LiveRed
 import com.unmute.app.ui.theme.UnmuteAmber
 import com.unmute.app.ui.theme.UnmuteAmberSoft
@@ -81,6 +80,9 @@ import com.unmute.app.ui.theme.UnmuteLavenderTop
 import com.unmute.app.ui.theme.UnmuteMuted
 import com.unmute.app.ui.theme.UnmutePurple
 import com.unmute.app.ui.theme.UnmutePurpleSoft
+import com.unmute.app.viewmodel.LecturerSessionUiState
+import com.unmute.app.viewmodel.LecturerSessionViewModel
+import com.unmute.app.viewmodel.QuestionInboxViewModel
 
 @Composable
 fun LecturerSessionScreen(

@@ -1,10 +1,10 @@
-package com.unmute.app.ui.questions
+package com.unmute.app.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.unmute.app.data.model.AnswerStatus
-import com.unmute.app.data.model.LiveQuestion
 import com.unmute.app.data.repository.QuestionRepository
+import com.unmute.app.model.AnswerStatus
+import com.unmute.app.model.LiveQuestion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -1,8 +1,8 @@
 package com.unmute.app.data.repository
 
-import com.unmute.app.data.model.SessionInfo
-import com.unmute.app.data.model.StartSessionRequest
 import com.unmute.app.data.remote.RetrofitClient
+import com.unmute.app.model.SessionInfo
+import com.unmute.app.model.StartSessionRequest
 
 class SessionRepository {
     private val api = RetrofitClient.sessionApi

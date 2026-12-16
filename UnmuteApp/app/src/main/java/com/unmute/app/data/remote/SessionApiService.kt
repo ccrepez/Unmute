@@ -1,7 +1,7 @@
 package com.unmute.app.data.remote
 
-import com.unmute.app.data.model.SessionInfo
-import com.unmute.app.data.model.StartSessionRequest
+import com.unmute.app.model.SessionInfo
+import com.unmute.app.model.StartSessionRequest
 import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.http.Path

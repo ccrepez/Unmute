@@ -1,9 +1,9 @@
-package com.unmute.app.ui.classroom
+package com.unmute.app.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.unmute.app.data.model.JoinClassroomResponse
 import com.unmute.app.data.repository.ClassroomRepository
+import com.unmute.app.model.JoinClassroomResponse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -1,10 +1,10 @@
 package com.unmute.app.data.remote
 
+import java.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import retrofit2.HttpException
-import java.io.IOException
 
 object ApiErrorParser {
     private val json = Json { ignoreUnknownKeys = true }

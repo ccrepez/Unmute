@@ -1,8 +1,8 @@
 package com.unmute.app.data.repository
 
-import com.unmute.app.data.model.UpdateNameRequest
-import com.unmute.app.data.model.UserProfile
 import com.unmute.app.data.remote.RetrofitClient
+import com.unmute.app.model.UpdateNameRequest
+import com.unmute.app.model.UserProfile
 
 class ProfileRepository {
     private val api = RetrofitClient.userApi

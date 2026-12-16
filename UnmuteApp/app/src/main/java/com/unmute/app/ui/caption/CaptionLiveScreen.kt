@@ -66,19 +66,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.unmute.app.data.repository.CaptionPreferences
 import com.unmute.app.data.repository.ActiveLiveSessionStore
+import com.unmute.app.data.repository.CaptionPreferences
 import com.unmute.app.ui.components.UnmuteBackButton
 import com.unmute.app.ui.theme.ContrastYellow
 import com.unmute.app.ui.theme.LiveRed
@@ -91,6 +91,11 @@ import com.unmute.app.ui.theme.UnmuteMuted
 import com.unmute.app.ui.theme.UnmutePurple
 import com.unmute.app.ui.theme.UnmutePurpleSoft
 import com.unmute.app.ui.theme.UnmuteToast
+import com.unmute.app.viewmodel.CaptionLiveUiState
+import com.unmute.app.viewmodel.CaptionLiveViewModel
+import com.unmute.app.viewmodel.CaptionParagraphText
+import com.unmute.app.viewmodel.QuestionMessage
+import com.unmute.app.viewmodel.SessionPhase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

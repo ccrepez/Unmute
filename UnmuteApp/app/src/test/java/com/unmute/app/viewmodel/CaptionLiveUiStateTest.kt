@@ -1,11 +1,11 @@
-package com.unmute.app.ui.caption
+package com.unmute.app.viewmodel
 
-import com.unmute.app.ui.caption.CaptionLiveUiState.Companion.DEFAULT_FONT_SP
-import com.unmute.app.ui.caption.CaptionLiveUiState.Companion.FONT_STEP_SP
-import com.unmute.app.ui.caption.CaptionLiveUiState.Companion.MAX_FONT_SP
-import com.unmute.app.ui.caption.CaptionLiveUiState.Companion.MAX_QUESTION_LENGTH
-import com.unmute.app.ui.caption.CaptionLiveUiState.Companion.MIN_FONT_SP
-import com.unmute.app.data.model.Caption
+import com.unmute.app.model.Caption
+import com.unmute.app.viewmodel.CaptionLiveUiState.Companion.DEFAULT_FONT_SP
+import com.unmute.app.viewmodel.CaptionLiveUiState.Companion.FONT_STEP_SP
+import com.unmute.app.viewmodel.CaptionLiveUiState.Companion.MAX_FONT_SP
+import com.unmute.app.viewmodel.CaptionLiveUiState.Companion.MAX_QUESTION_LENGTH
+import com.unmute.app.viewmodel.CaptionLiveUiState.Companion.MIN_FONT_SP
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

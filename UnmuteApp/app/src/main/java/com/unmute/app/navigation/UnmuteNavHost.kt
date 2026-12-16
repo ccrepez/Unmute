@@ -1,4 +1,4 @@
-package com.unmute.app.ui.navigation
+package com.unmute.app.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember

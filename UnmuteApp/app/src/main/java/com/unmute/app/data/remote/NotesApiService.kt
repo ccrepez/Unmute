@@ -1,8 +1,8 @@
 package com.unmute.app.data.remote
 
-import com.unmute.app.data.model.RegenerateNotesResponse
-import com.unmute.app.data.model.SessionNotes
-import com.unmute.app.data.model.SessionQuestionItem
+import com.unmute.app.model.RegenerateNotesResponse
+import com.unmute.app.model.SessionNotes
+import com.unmute.app.model.SessionQuestionItem
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path

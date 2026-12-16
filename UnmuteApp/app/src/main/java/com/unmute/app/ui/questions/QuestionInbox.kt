@@ -56,8 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.unmute.app.data.model.AnswerStatus
-import com.unmute.app.data.model.LiveQuestion
+import com.unmute.app.model.AnswerStatus
+import com.unmute.app.model.LiveQuestion
 import com.unmute.app.ui.theme.UnmuteAmber
 import com.unmute.app.ui.theme.UnmuteAmberSoft
 import com.unmute.app.ui.theme.UnmuteBorder
@@ -68,10 +68,14 @@ import com.unmute.app.ui.theme.UnmuteMuted
 import com.unmute.app.ui.theme.UnmutePurple
 import com.unmute.app.ui.theme.UnmutePurpleMist
 import com.unmute.app.ui.theme.UnmutePurpleSoft
-import kotlinx.coroutines.delay
+import com.unmute.app.util.initialsOf
+import com.unmute.app.util.relativeTime
+import com.unmute.app.viewmodel.QuestionInboxUiState
+import com.unmute.app.viewmodel.QuestionInboxViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -471,26 +475,4 @@ private val clockFormat = SimpleDateFormat("HH:mm", Locale.forLanguageTag("id-ID
 private fun timeLabel(createdAtMillis: Long?, now: Long): String {
     val relative = relativeTime(createdAtMillis, now)
     return if (createdAtMillis == null) relative else "${clockFormat.format(Date(createdAtMillis))} · $relative"
-}
-
-// --- Formatting helpers ---------------------------------------------------------------------
-
-internal fun initialsOf(name: String): String {
-    val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-    return when {
-        parts.isEmpty() -> "?"
-        parts.size == 1 -> parts[0].take(2).uppercase()
-        else -> "${parts[0].first()}${parts[1].first()}".uppercase()
-    }
-}
-
-internal fun relativeTime(createdAtMillis: Long?, nowMillis: Long): String {
-    if (createdAtMillis == null) return "baru saja"
-    val minutes = ((nowMillis - createdAtMillis) / 60_000L).coerceAtLeast(0)
-    return when {
-        minutes < 1 -> "baru saja"
-        minutes < 60 -> "$minutes menit lalu"
-        minutes < 24 * 60 -> "${minutes / 60} jam lalu"
-        else -> "${minutes / (24 * 60)} hari lalu"
-    }
 }

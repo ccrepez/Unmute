@@ -20,8 +20,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -46,8 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.unmute.app.data.model.AnswerStatus
-import com.unmute.app.data.model.LiveQuestion
+import com.unmute.app.model.AnswerStatus
+import com.unmute.app.model.LiveQuestion
 import com.unmute.app.ui.components.UnmuteBackButton
 import com.unmute.app.ui.questions.AnswerStatusPill
 import com.unmute.app.ui.theme.UnmuteAmberSoft
@@ -57,6 +57,7 @@ import com.unmute.app.ui.theme.UnmuteInk
 import com.unmute.app.ui.theme.UnmuteMuted
 import com.unmute.app.ui.theme.UnmutePurple
 import com.unmute.app.ui.theme.UnmutePurpleMist
+import com.unmute.app.viewmodel.QuestionThread
 
 /** Entry point above the question box: the student's own questions and how many are answered. */
 @Composable

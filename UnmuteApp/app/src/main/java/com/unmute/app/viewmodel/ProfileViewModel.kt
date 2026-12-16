@@ -1,4 +1,4 @@
-package com.unmute.app.ui.profile
+package com.unmute.app.viewmodel
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

@@ -20,9 +20,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.unmute.app.data.model.UserProfile
 import com.unmute.app.data.repository.AuthRepository
 import com.unmute.app.data.repository.CurrentUserStore
+import com.unmute.app.model.UserProfile
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 

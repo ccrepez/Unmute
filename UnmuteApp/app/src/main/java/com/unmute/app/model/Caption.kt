@@ -1,4 +1,4 @@
-package com.unmute.app.data.model
+package com.unmute.app.model
 
 data class Caption(
     val id: String,

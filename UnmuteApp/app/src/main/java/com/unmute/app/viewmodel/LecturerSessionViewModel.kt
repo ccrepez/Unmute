@@ -1,4 +1,4 @@
-package com.unmute.app.ui.lecturer
+package com.unmute.app.viewmodel
 
 import android.app.Application
 import androidx.compose.runtime.getValue
@@ -9,13 +9,13 @@ import androidx.lifecycle.viewModelScope
 import com.unmute.app.data.remote.ApiErrorParser
 import com.unmute.app.data.repository.CaptionWriteRepository
 import com.unmute.app.data.repository.SessionRepository
-import com.unmute.app.speech.SpeechCaptioner
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import com.unmute.app.util.SpeechCaptioner
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 data class LecturerSessionUiState(
     val starting: Boolean = true,

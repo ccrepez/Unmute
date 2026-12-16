@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.unmute.app.data.model.UserProfile
+import com.unmute.app.model.UserProfile
 import com.unmute.app.ui.theme.LiveRed
 import com.unmute.app.ui.theme.UnmuteBorder
 import com.unmute.app.ui.theme.UnmuteInk
@@ -62,6 +62,7 @@ import com.unmute.app.ui.theme.UnmuteLavenderTop
 import com.unmute.app.ui.theme.UnmuteMuted
 import com.unmute.app.ui.theme.UnmutePurple
 import com.unmute.app.ui.theme.UnmutePurpleDark
+import com.unmute.app.viewmodel.LoginViewModel
 
 @Composable
 fun LoginScreen(

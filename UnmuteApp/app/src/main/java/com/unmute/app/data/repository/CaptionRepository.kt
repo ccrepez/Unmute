@@ -2,8 +2,8 @@ package com.unmute.app.data.repository
 
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
-import com.unmute.app.data.model.Caption
-import com.unmute.app.data.model.LiveSession
+import com.unmute.app.model.Caption
+import com.unmute.app.model.LiveSession
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow

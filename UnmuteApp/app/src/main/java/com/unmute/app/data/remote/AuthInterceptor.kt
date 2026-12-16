@@ -2,9 +2,9 @@ package com.unmute.app.data.remote
 
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
+import java.util.concurrent.TimeUnit
 import okhttp3.Interceptor
 import okhttp3.Response
-import java.util.concurrent.TimeUnit
 
 class AuthInterceptor(
     private val tokenProvider: () -> String? = ::currentFirebaseToken,

@@ -1,20 +1,20 @@
 package com.unmute.app.data.remote
 
-import com.unmute.app.data.model.ClassroomDetail
-import com.unmute.app.data.model.ClassroomSummary
-import com.unmute.app.data.model.CreateClassroomRequest
-import com.unmute.app.data.model.CreateClassroomResponse
-import com.unmute.app.data.model.JoinClassroomRequest
-import com.unmute.app.data.model.JoinClassroomResponse
+import com.unmute.app.model.ClassroomDetail
+import com.unmute.app.model.ClassroomSummary
+import com.unmute.app.model.CreateClassroomRequest
+import com.unmute.app.model.CreateClassroomResponse
+import com.unmute.app.model.DeleteClassroomResponse
+import com.unmute.app.model.JoinClassroomRequest
+import com.unmute.app.model.JoinClassroomResponse
+import com.unmute.app.model.UpdateClassroomRequest
+import com.unmute.app.model.UpdateClassroomResponse
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
-import com.unmute.app.data.model.DeleteClassroomResponse
-import com.unmute.app.data.model.UpdateClassroomRequest
-import com.unmute.app.data.model.UpdateClassroomResponse
-import retrofit2.http.DELETE
-import retrofit2.http.PATCH
 
 interface ClassroomApiService {
     @GET("classrooms")
