@@ -24,10 +24,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,18 +37,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.unmute.app.data.repository.CaptionWriteRepository
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.unmute.app.data.repository.TEST_SESSION_ID
 import com.unmute.app.ui.components.UnmuteBackButton
-import com.unmute.app.util.SpeechCaptioner
-import kotlinx.coroutines.launch
+import com.unmute.app.viewmodel.SpeechTestViewModel
 
 @Composable
-fun SpeechTestScreen(onBack: () -> Unit) {
+fun SpeechTestScreen(onBack: () -> Unit, viewModel: SpeechTestViewModel = viewModel()) {
     val context = LocalContext.current
     val view = LocalView.current
-    val scope = rememberCoroutineScope()
-    val repository = remember { CaptionWriteRepository() }
+    val state = viewModel.uiState
 
     val alreadyAllowed = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
         PackageManager.PERMISSION_GRANTED
@@ -60,100 +56,25 @@ fun SpeechTestScreen(onBack: () -> Unit) {
     }
 
     val available = remember { SpeechRecognizer.isRecognitionAvailable(context) }
-    var listening by remember { mutableStateOf(false) }
-    var preparing by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf("Siap") }
-    var partial by remember { mutableStateOf("") }
-    val sentences = remember { mutableStateListOf<String>() }
-    var nextSeq by remember { mutableStateOf(1L) }
-    var sentCount by remember { mutableStateOf(0) }
-    var errorMessage by remember { mutableStateOf("") }
-
-    fun saveSentence(text: String) {
-        sentences.add(text)
-        partial = ""
-        val seq = nextSeq
-        nextSeq = nextSeq + 1
-        scope.launch {
-            try {
-                repository.addCaption(TEST_SESSION_ID, seq, text)
-                sentCount = sentCount + 1
-            } catch (e: Exception) {
-                errorMessage = "Caption gagal terkirim: " + e.message
-            }
-        }
-    }
-
-    val captioner = remember {
-        SpeechCaptioner(
-            context = context,
-            onPartial = { text -> partial = text },
-            onSentence = { text -> saveSentence(text) },
-            onStatus = { text -> status = text },
-        )
-    }
-
-    fun startListening() {
-        preparing = true
-        errorMessage = ""
-        scope.launch {
-            try {
-                nextSeq = repository.lastSeq(TEST_SESSION_ID) + 1
-                captioner.start()
-                listening = true
-            } catch (e: Exception) {
-                errorMessage = "Gagal terhubung ke Firestore: " + e.message
-            }
-            preparing = false
-        }
-    }
-
-    fun stopListening() {
-        captioner.stop()
-        listening = false
-    }
-
-    fun resetSession() {
-        preparing = true
-        errorMessage = ""
-        scope.launch {
-            try {
-                repository.resetSession(TEST_SESSION_ID)
-                sentences.clear()
-                partial = ""
-                sentCount = 0
-                nextSeq = 1
-            } catch (e: Exception) {
-                errorMessage = "Gagal mereset sesi: " + e.message
-            }
-            preparing = false
-        }
-    }
 
     fun onMainButtonClick() {
         if (!hasPermission) {
             permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-        } else if (listening) {
-            stopListening()
+        } else if (state.listening) {
+            viewModel.stopListening()
         } else {
-            startListening()
+            viewModel.startListening()
         }
     }
 
-    DisposableEffect(Unit) {
-        onDispose {
-            captioner.release()
-        }
-    }
-
-    DisposableEffect(listening) {
-        view.keepScreenOn = listening
+    DisposableEffect(state.listening) {
+        view.keepScreenOn = state.listening
         onDispose {
             view.keepScreenOn = false
         }
     }
 
-    var statusText = "Status: $status"
+    var statusText = "Status: ${state.status}"
     if (!available) {
         statusText = "HP ini tidak punya layanan pengenal suara"
     }
@@ -161,9 +82,9 @@ fun SpeechTestScreen(onBack: () -> Unit) {
     var buttonText = "Mulai Dengarkan"
     if (!hasPermission) {
         buttonText = "Izinkan Mikrofon"
-    } else if (preparing) {
+    } else if (state.preparing) {
         buttonText = "Menyiapkan..."
-    } else if (listening) {
+    } else if (state.listening) {
         buttonText = "Berhenti"
     }
 
@@ -179,27 +100,27 @@ fun SpeechTestScreen(onBack: () -> Unit) {
         }
         Text(statusText, style = MaterialTheme.typography.bodyMedium)
         Text(
-            "Terkirim ke sesi \"$TEST_SESSION_ID\": $sentCount kalimat",
+            "Terkirim ke sesi \"$TEST_SESSION_ID\": ${state.sentCount} kalimat",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (errorMessage.isNotEmpty()) {
-            Text(errorMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        if (state.errorMessage.isNotEmpty()) {
+            Text(state.errorMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
         Button(
             onClick = { onMainButtonClick() },
-            enabled = available && !preparing,
+            enabled = available && !state.preparing,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(buttonText)
         }
 
         OutlinedButton(
-            onClick = { resetSession() },
-            enabled = !listening && !preparing,
+            onClick = { viewModel.resetSession() },
+            enabled = !state.listening && !state.preparing,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text("Reset Sesi Tes")
@@ -208,8 +129,8 @@ fun SpeechTestScreen(onBack: () -> Unit) {
         HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
 
         CaptionParagraph(
-            sentences = sentences,
-            partial = partial,
+            sentences = state.sentences,
+            partial = state.partial,
             modifier = Modifier.weight(1f),
         )
     }
