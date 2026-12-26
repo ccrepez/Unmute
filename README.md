@@ -13,17 +13,18 @@ We're building this for the Visual Programming course (semester 3) at Universita
 - Open the live session and read captions as a single paragraph that keeps growing. The newest line stays pinned at the bottom of the screen, so your eyes don't have to hunt for it.
 - Scroll up to reread something; auto-scroll pauses and a "Kembali ke live" button brings you back.
 - Make the text bigger or smaller with A− / A+, or switch to a black-and-yellow high contrast mode.
-- Send a question to the lecturer from the bottom of the caption screen.
+- Send a question to the lecturer from the bottom of the caption screen, then open it to read the lecturer's spoken answer as a chat thread.
+- Follow one live session at a time; opening a second one asks whether to go back or switch.
 - After the lecturer closes the session, the screen tells you the notes are being prepared and links straight to them.
 
 **For lecturers**
 - Create a class and share the join code.
 - Start a session; the phone keeps the mic on and restarts Android's `SpeechRecognizer` whenever it stops on silence (it does that a lot).
-- See incoming questions with a counter and mark them as answered once you've covered them out loud.
+- See incoming questions with a counter. Press **Jawab**, talk, then **Selesai menjawab**: what you said is sent to the student as the answer. You can also just mark a question as answered.
 
 **After class**
 - A summary, key points, terms with short definitions, and any assignments or announcements the lecturer mentioned.
-- The full transcript with search, plus the list of questions students asked.
+- The full transcript with search, plus the list of questions students asked. Spoken answers appear in the transcript right after their question.
 - If Gemini fails, you still get the plain transcript.
 
 Some of this is still in progress. The branch plan lives in the team docs, and `develop` is always ahead of `main`.
@@ -57,7 +58,21 @@ Firestore handles everything that has to show up in real time: captions, the in-
 ```
 UnmuteApp/   Android project (open this folder in Android Studio)
 backend/     Express + Prisma API
+docs/api/    API docs: users, sessions, questions
 ```
+
+The Android app follows MVVM. Under `UnmuteApp/app/src/main/java/com/unmute/app/`:
+
+```
+data/         Retrofit services and repositories (Firestore, SharedPreferences)
+model/        data classes
+viewmodel/    screen state and logic
+ui/           Compose screens, one folder per feature
+navigation/   routes
+util/         speech captioner and small text helpers
+```
+
+The app draws every screen 411 dp wide at the default font size (see `MainActivity`), so the layout looks the same on all phones. It does not follow the phone's font size setting; the caption screen has its own A− / A+.
 
 ## Running it locally
 
@@ -84,14 +99,24 @@ The API runs at `http://localhost:3000/api`. More detail in [backend/README.md](
 
 1. Drop `google-services.json` into `UnmuteApp/app/`.
 2. Open `UnmuteApp/` in Android Studio and let Gradle sync.
-3. On the emulator the app talks to `http://10.0.2.2:3000/api/` by default. On a real phone, add `api.baseUrl=http://<your-laptop-ip>:3000/api/` to `UnmuteApp/local.properties`.
+3. On the emulator the app talks to `http://10.0.2.2:3000/api/` by default and needs no setup.
 4. Run the `app` configuration.
+
+**Real phone over USB**
+
+Turn on USB debugging, add `api.baseUrl=http://localhost:3000/api/` to `UnmuteApp/local.properties`, sync Gradle, then forward the backend port:
+
+```bash
+adb -d reverse tcp:3000 tcp:3000
+```
+
+Run the command again after unplugging the cable or restarting the phone. With that `baseUrl`, an emulator running next to the phone needs `adb -e reverse tcp:3000 tcp:3000` as well.
 
 Speech recognition behaves much better on a real Android phone than on the emulator, so test the lecturer side on a device if you can.
 
 ## Things to know
 
-- Firestore is still in test mode. A real release would need proper security rules.
+- Firestore rules must allow signed-in users (`allow read, write: if request.auth != null;`). Test mode rules expire after 30 days, after which the app shows "Missing or insufficient permissions". A real release would need stricter rules.
 - `.env`, the service account JSON and `google-services.json` are git-ignored on purpose; please keep them that way.
 - `SpeechRecognizer` decides a sentence is over when the speaker pauses, not when they hit a period. A lecturer who pauses a lot produces many short caption chunks, which is why students see one joined paragraph instead of separate bubbles.
 
