@@ -28,9 +28,8 @@ export interface QuestionWithAnswer {
   text: string;
   isAnswered: boolean;
   createdAt: Date;
-  answerStartedAt: Date | null; // saat dosen menekan Jawab
-  answeredAt: Date | null; // saat dosen menekan Selesai menjawab
-  answerText: string;
+  answerCaptions: SessionCaption[]; // caption yang menjadi jawaban, kosong kalau tidak ada
+  answerText: string; // teks jawaban yang ditampilkan
 }
 
 // --- Pembantu ---
@@ -111,14 +110,16 @@ export async function readQuestionsWithAnswers(
       continue;
     }
 
-    const answerStartedAt = toDate(data.answerStartedAt);
-    const answeredAt = toDate(data.answeredAt);
+    // Jawaban dicari sekali di sini, lalu dipakai lagi oleh buildTranscriptWithAnswers.
+    const answerCaptions = captionsForAnswer(
+      toDate(data.answerStartedAt), // saat dosen menekan Jawab
+      toDate(data.answeredAt), // saat dosen menekan Selesai menjawab
+      sessionCaptions,
+    );
     // Pilihan 1: jawaban yang sudah disimpan HP dosen saat menekan Selesai menjawab.
     const savedAnswer = toText(data.answerText).trim();
     // Pilihan 2 (cadangan): susun jawaban dari caption.
-    const spokenAnswer = captionsForAnswer(answerStartedAt, answeredAt, sessionCaptions)
-      .map((caption) => caption.text)
-      .join(" ");
+    const spokenAnswer = answerCaptions.map((caption) => caption.text).join(" ");
 
     questions.push({
       studentId,
@@ -126,8 +127,7 @@ export async function readQuestionsWithAnswers(
       text,
       isAnswered: data.isAnswered === true,
       createdAt: toDate(data.createdAt) ?? new Date(),
-      answerStartedAt,
-      answeredAt,
+      answerCaptions,
       answerText: savedAnswer || spokenAnswer,
     });
   }
@@ -147,15 +147,6 @@ export function buildTranscriptWithAnswers(
   captions: SessionCaption[],
   questions: QuestionWithAnswer[],
 ): string {
-  // Untuk tiap pertanyaan, catat nomor caption pertama dan terakhir dari jawabannya.
-  const answers: { question: QuestionWithAnswer; firstSeq: number; lastSeq: number }[] = [];
-  for (const question of questions) {
-    const spoken = captionsForAnswer(question.answerStartedAt, question.answeredAt, captions);
-    if (spoken.length > 0) {
-      answers.push({ question, firstSeq: spoken[0].seq, lastSeq: spoken[spoken.length - 1].seq });
-    }
-  }
-
   const paragraphs: string[] = []; // paragraf yang sudah jadi
   let header = ""; // tulisan "Pertanyaan dari ... Jawaban dosen:"
   let sentences: string[] = []; // kalimat untuk paragraf yang sedang disusun
@@ -171,10 +162,10 @@ export function buildTranscriptWithAnswers(
 
   for (const caption of captions) {
     // Jawaban dimulai di caption ini: buat paragraf baru yang diawali pertanyaannya.
-    const starting = answers.filter((answer) => answer.firstSeq === caption.seq);
+    const starting = questions.filter((q) => q.answerCaptions[0]?.seq === caption.seq);
     if (starting.length > 0) {
       closeParagraph();
-      for (const { question } of starting) {
+      for (const question of starting) {
         header += `Pertanyaan dari ${question.studentName || "Mahasiswa"}: ${question.text}\n`;
       }
       header += "Jawaban dosen: ";
@@ -182,8 +173,8 @@ export function buildTranscriptWithAnswers(
 
     sentences.push(caption.text);
 
-    // Jawaban berakhir di caption ini: tutup paragrafnya.
-    if (answers.some((answer) => answer.lastSeq === caption.seq)) {
+    // Jawaban berakhir di caption ini (at(-1) = isi terakhir): tutup paragrafnya.
+    if (questions.some((q) => q.answerCaptions.at(-1)?.seq === caption.seq)) {
       closeParagraph();
     }
   }
