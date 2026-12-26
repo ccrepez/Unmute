@@ -63,9 +63,9 @@ export async function readSessionCaptions(sessionId: string): Promise<SessionCap
 
 /**
  * The lecturer's spoken answer: captions written between pressing Jawab (answerStartedAt)
- * and Selesai menjawab (answeredAt). Same rule as QuestionAnswers in the Android app.
+ * and Selesai menjawab (answeredAt). Same rule as LiveQuestion.answerText in the Android app.
  */
-export function captionsForAnswer(
+function captionsForAnswer(
   question: Pick<QuestionWithAnswer, "answerStartedAt" | "answeredAt">,
   captions: SessionCaption[],
 ): SessionCaption[] {
@@ -99,24 +99,24 @@ export async function readQuestionsWithAnswers(
     if (!text || !studentId) {
       continue;
     }
-    const question: QuestionWithAnswer = {
+    const answerStartedAt = toDate(data.answerStartedAt);
+    const answeredAt = toDate(data.answeredAt);
+    // The lecturer's phone saves the spoken answer on Selesai menjawab; older questions fall back to the caption window.
+    const savedAnswer = typeof data.answerText === "string" ? data.answerText.trim() : "";
+    questions.push({
       studentId,
       studentName: typeof data.studentName === "string" ? data.studentName : "",
       text,
       isAnswered: data.isAnswered === true,
       createdAt: toDate(data.createdAt) ?? new Date(),
-      answerStartedAt: toDate(data.answerStartedAt),
-      answeredAt: toDate(data.answeredAt),
-      answerText: "",
-    };
-    // The lecturer's phone saves the spoken answer on Selesai menjawab; older questions fall back to the caption window.
-    const savedAnswer = typeof data.answerText === "string" ? data.answerText.trim() : "";
-    question.answerText =
-      savedAnswer ||
-      captionsForAnswer(question, sessionCaptions)
-        .map((caption) => caption.text)
-        .join(" ");
-    questions.push(question);
+      answerStartedAt,
+      answeredAt,
+      answerText:
+        savedAnswer ||
+        captionsForAnswer({ answerStartedAt, answeredAt }, sessionCaptions)
+          .map((caption) => caption.text)
+          .join(" "),
+    });
   }
   return questions.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 }

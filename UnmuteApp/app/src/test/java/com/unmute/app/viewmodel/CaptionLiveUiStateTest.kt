@@ -84,7 +84,7 @@ class CaptionLiveUiStateTest {
 
     @Test
     fun liveTextFollowsFinalTextWithOneSpace() {
-        val captions = listOf(Caption("a", 1, " Linked list "), Caption("b", 2, "punya node."))
+        val captions = listOf(Caption(" Linked list "), Caption("punya node."))
         val paragraph = CaptionParagraphText.from(captions, "  lalu setiap node ")
         assertEquals("Linked list punya node.", paragraph.finalText)
         assertEquals(" lalu setiap node", paragraph.liveText)
@@ -103,7 +103,7 @@ class CaptionLiveUiStateTest {
 
     @Test
     fun blankCaptionsAreSkipped() {
-        val captions = listOf(Caption("a", 1, "Satu."), Caption("b", 2, "  "), Caption("c", 3, "Dua."))
+        val captions = listOf(Caption("Satu."), Caption("  "), Caption("Dua."))
         assertEquals("Satu. Dua.", CaptionParagraphText.from(captions, "").finalText)
     }
 

@@ -20,10 +20,10 @@ class QuestionAnswersTest {
         )
 
     private val captions = listOf(
-        Caption("1", 1, "Materi hari ini adalah fungsi.", createdAtMillis = 1_000),
-        Caption("2", 2, "Rekursi adalah fungsi yang memanggil dirinya sendiri.", createdAtMillis = 5_000),
-        Caption("3", 3, "Contohnya faktorial.", createdAtMillis = 7_000),
-        Caption("4", 4, "Lanjut ke materi berikutnya.", createdAtMillis = 12_000),
+        Caption("Materi hari ini adalah fungsi.", createdAtMillis = 1_000),
+        Caption("Rekursi adalah fungsi yang memanggil dirinya sendiri.", createdAtMillis = 5_000),
+        Caption("Contohnya faktorial.", createdAtMillis = 7_000),
+        Caption("Lanjut ke materi berikutnya.", createdAtMillis = 12_000),
     )
 
     @Test

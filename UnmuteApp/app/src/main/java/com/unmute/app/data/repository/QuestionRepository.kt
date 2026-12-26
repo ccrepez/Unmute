@@ -131,6 +131,5 @@ class QuestionRepository(
 
     private fun session(sessionId: String) = db.collection("sessions").document(sessionId)
 
-    private fun questions(sessionId: String) =
-        db.collection("sessions").document(sessionId).collection("questions")
+    private fun questions(sessionId: String) = session(sessionId).collection("questions")
 }

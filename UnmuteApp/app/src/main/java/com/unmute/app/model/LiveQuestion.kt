@@ -23,26 +23,15 @@ data class LiveQuestion(
         }
 
     /**
-     * The lecturer's spoken answer: captions written between pressing Jawab and Selesai menjawab.
-     * While the lecturer is still answering, every caption after Jawab counts.
-     */
-    fun answerCaptions(captions: List<Caption>): List<Caption> {
-        val start = answerStartedAtMillis ?: return emptyList()
-        val end = answeredAtMillis ?: Long.MAX_VALUE
-        return captions.filter { caption ->
-            val at = caption.createdAtMillis ?: return@filter false
-            at in start..end && caption.text.isNotBlank()
-        }
-    }
-
-    /**
-     * The answer to show in the chat: the saved text once the lecturer is done, otherwise the
-     * captions so far plus [liveText], the sentence the lecturer is still saying.
+     * The answer to show in the chat. Once the lecturer pressed Selesai menjawab it is the saved text.
+     * Before that it is the captions written since Jawab, plus [liveText] (the sentence still being said).
      */
     fun answerText(captions: List<Caption>, liveText: String = ""): String {
         if (savedAnswerText.isNotBlank()) return savedAnswerText.trim()
-        val spoken = answerCaptions(captions).map { it.text.trim() }
-        val live = liveText.trim().takeIf { answerStatus == AnswerStatus.ANSWERING && it.isNotEmpty() }
-        return (spoken + listOfNotNull(live)).joinToString(" ")
+        val start = answerStartedAtMillis ?: return ""
+        val end = answeredAtMillis ?: Long.MAX_VALUE
+        val spoken = captions.filter { caption -> caption.createdAtMillis?.let { it in start..end } == true }
+        val live = if (answerStatus == AnswerStatus.ANSWERING) liveText else ""
+        return (spoken.map { it.text } + live).map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ")
     }
 }

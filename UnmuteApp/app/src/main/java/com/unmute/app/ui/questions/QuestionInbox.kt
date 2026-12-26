@@ -110,7 +110,7 @@ fun QuestionInbox(
 }
 
 @Composable
-fun QuestionBadgeButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun QuestionBadgeButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
@@ -372,17 +372,11 @@ private fun QuestionCard(
 /** Small rounded label for a question: Menunggu, Sedang dijawab or Dijawab. Also used on the student side. */
 @Composable
 internal fun AnswerStatusPill(status: AnswerStatus) {
-    val (icon, text) = when (status) {
-        AnswerStatus.ANSWERED -> Icons.Filled.Check to "Dijawab"
-        AnswerStatus.ANSWERING -> Icons.Filled.Mic to "Sedang dijawab"
-        AnswerStatus.WAITING -> Icons.Outlined.Schedule to "Menunggu"
+    when (status) {
+        AnswerStatus.ANSWERED -> Pill(Icons.Filled.Check, "Dijawab", UnmuteGreenSoft, UnmuteGreen)
+        AnswerStatus.ANSWERING -> Pill(Icons.Filled.Mic, "Sedang dijawab", UnmutePurpleSoft, UnmutePurple)
+        AnswerStatus.WAITING -> Pill(Icons.Outlined.Schedule, "Menunggu", UnmuteAmberSoft, UnmuteAmber)
     }
-    val (background, content) = when (status) {
-        AnswerStatus.ANSWERED -> UnmuteGreenSoft to UnmuteGreen
-        AnswerStatus.ANSWERING -> UnmutePurpleSoft to UnmutePurple
-        AnswerStatus.WAITING -> UnmuteAmberSoft to UnmuteAmber
-    }
-    Pill(icon, text, background, content)
 }
 
 @Composable

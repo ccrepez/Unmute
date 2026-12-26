@@ -209,16 +209,13 @@ private fun ThreadContent(thread: QuestionThread, onBackToList: () -> Unit) {
             thread.answerText.isNotBlank() -> Bubble(
                 label = if (question.answerStatus == AnswerStatus.ANSWERING) "Dosen · sedang menjawab" else "Dosen",
                 text = thread.answerText,
-                alignEnd = false,
                 background = UnmutePurpleMist,
-                content = UnmuteInk,
                 trailingDot = question.answerStatus == AnswerStatus.ANSWERING,
             )
 
             question.answerStatus == AnswerStatus.ANSWERING -> Bubble(
                 label = "Dosen",
                 text = "Dosen mulai menjawab, tunggu sebentar…",
-                alignEnd = false,
                 background = UnmutePurpleMist,
                 content = UnmuteMuted,
                 italic = true,
@@ -228,18 +225,14 @@ private fun ThreadContent(thread: QuestionThread, onBackToList: () -> Unit) {
             question.answerStatus == AnswerStatus.ANSWERED -> Bubble(
                 label = "Dosen",
                 text = "Dosen menandai pertanyaan ini sudah dijawab tanpa rekaman suara.",
-                alignEnd = false,
                 background = UnmuteGreenSoft,
-                content = UnmuteInk,
                 italic = true,
             )
 
             else -> Bubble(
                 label = "Dosen",
                 text = "Menunggu dosen menjawab.",
-                alignEnd = false,
                 background = UnmuteAmberSoft,
-                content = UnmuteInk,
                 italic = true,
             )
         }
@@ -250,9 +243,9 @@ private fun ThreadContent(thread: QuestionThread, onBackToList: () -> Unit) {
 private fun Bubble(
     label: String,
     text: String,
-    alignEnd: Boolean,
     background: Color,
-    content: Color,
+    content: Color = UnmuteInk,
+    alignEnd: Boolean = false,
     italic: Boolean = false,
     trailingDot: Boolean = false,
 ) {

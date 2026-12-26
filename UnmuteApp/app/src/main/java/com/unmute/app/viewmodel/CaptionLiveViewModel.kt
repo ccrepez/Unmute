@@ -316,11 +316,8 @@ class CaptionLiveViewModel(
                     seenAnswering += answeringNow
                     firstLoad = false
                     _uiState.update { state ->
-                        if (justStarted == null) {
-                            state.copy(myQuestions = mine)
-                        } else {
-                            state.copy(myQuestions = mine, showMyQuestions = true, openThreadId = justStarted)
-                        }
+                        val withMine = state.copy(myQuestions = mine)
+                        if (justStarted == null) withMine else withMine.copy(showMyQuestions = true, openThreadId = justStarted)
                     }
                 }
         }

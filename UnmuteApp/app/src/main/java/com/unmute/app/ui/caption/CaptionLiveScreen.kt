@@ -108,6 +108,7 @@ private data class CaptionPalette(
     val accent: Color,
     val chipBorder: Color,
     val liveText: Color,
+    val isHighContrast: Boolean,
 )
 
 private val LightPalette = CaptionPalette(
@@ -119,6 +120,7 @@ private val LightPalette = CaptionPalette(
     accent = UnmutePurple,
     chipBorder = UnmuteBorder,
     liveText = UnmutePurple.copy(alpha = 0.55f),
+    isHighContrast = false,
 )
 
 private val ContrastPalette = CaptionPalette(
@@ -130,6 +132,7 @@ private val ContrastPalette = CaptionPalette(
     accent = ContrastYellow,
     chipBorder = Color.White,
     liveText = ContrastYellow,
+    isHighContrast = true,
 )
 
 @Composable
@@ -231,7 +234,6 @@ private fun LiveContent(
             subtitle = state.subtitle,
             isLoading = state.phase == SessionPhase.LOADING,
             palette = palette,
-            highContrast = state.highContrast,
             onBack = onBack,
         )
 
@@ -239,7 +241,6 @@ private fun LiveContent(
             fontSizeSp = state.fontSizeSp,
             canDecrease = state.canDecreaseFont,
             canIncrease = state.canIncreaseFont,
-            highContrast = state.highContrast,
             palette = palette,
             onDecrease = onDecreaseFont,
             onIncrease = onIncreaseFont,
@@ -286,7 +287,6 @@ private fun LiveContent(
             isSending = state.isSendingQuestion,
             enabled = state.phase == SessionPhase.LIVE,
             palette = palette,
-            highContrast = state.highContrast,
             onDraftChange = onDraftChange,
             onSend = onSend,
         )
@@ -299,7 +299,6 @@ private fun CaptionHeader(
     subtitle: String,
     isLoading: Boolean,
     palette: CaptionPalette,
-    highContrast: Boolean,
     onBack: () -> Unit,
 ) {
     Row(
@@ -331,7 +330,7 @@ private fun CaptionHeader(
             )
         }
         Spacer(Modifier.width(8.dp))
-        LiveBadge(highContrast = highContrast)
+        LiveBadge(highContrast = palette.isHighContrast)
     }
 }
 
@@ -362,21 +361,21 @@ private fun CaptionControls(
     fontSizeSp: Int,
     canDecrease: Boolean,
     canIncrease: Boolean,
-    highContrast: Boolean,
     palette: CaptionPalette,
     onDecrease: () -> Unit,
     onIncrease: () -> Unit,
     onToggleContrast: () -> Unit,
 ) {
+    val highContrast = palette.isHighContrast
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FontButton("A−", "Perkecil huruf", canDecrease, highContrast, palette, onDecrease)
+        FontButton("A−", "Perkecil huruf", canDecrease, palette, onDecrease)
         Spacer(Modifier.width(6.dp))
-        FontButton("A+", "Perbesar huruf", canIncrease, highContrast, palette, onIncrease)
+        FontButton("A+", "Perbesar huruf", canIncrease, palette, onIncrease)
         Spacer(Modifier.width(10.dp))
         Text("$fontSizeSp sp", color = palette.muted, fontSize = 12.sp)
         Spacer(Modifier.weight(1f))
@@ -407,7 +406,6 @@ private fun FontButton(
     label: String,
     description: String,
     enabled: Boolean,
-    highContrast: Boolean,
     palette: CaptionPalette,
     onClick: () -> Unit,
 ) {
@@ -416,7 +414,7 @@ private fun FontButton(
         enabled = enabled,
         shape = RoundedCornerShape(10.dp),
         color = Color.Transparent,
-        border = if (highContrast) BorderStroke(1.dp, palette.chipBorder) else null,
+        border = if (palette.isHighContrast) BorderStroke(1.dp, palette.chipBorder) else null,
         modifier = Modifier
             .size(48.dp)
             .semantics { contentDescription = description },
@@ -441,7 +439,7 @@ private fun CaptionCard(state: CaptionLiveUiState, palette: CaptionPalette) {
             .padding(bottom = 10.dp)
             .clip(shape)
             .background(palette.card)
-            .border(if (state.highContrast) 2.dp else 1.dp, palette.cardBorder, shape),
+            .border(if (palette.isHighContrast) 2.dp else 1.dp, palette.cardBorder, shape),
     ) {
         when {
             state.phase == SessionPhase.LOADING -> CircularProgressIndicator(
@@ -546,8 +544,8 @@ private fun CaptionParagraph(paragraph: CaptionParagraphText, fontSizeSp: Int, p
             Surface(
                 onClick = { scope.launch { scrollState.animateScrollTo(0) } },
                 shape = CircleShape,
-                color = if (palette == ContrastPalette) ContrastYellow else Color.White,
-                contentColor = if (palette == ContrastPalette) Color.Black else UnmuteInk,
+                color = if (palette.isHighContrast) ContrastYellow else Color.White,
+                contentColor = if (palette.isHighContrast) Color.Black else UnmuteInk,
                 shadowElevation = 6.dp,
             ) {
                 Row(
@@ -590,10 +588,10 @@ private fun QuestionInputBar(
     isSending: Boolean,
     enabled: Boolean,
     palette: CaptionPalette,
-    highContrast: Boolean,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
 ) {
+    val highContrast = palette.isHighContrast
     val sendColor by animateColorAsState(
         when {
             highContrast -> if (canSend) ContrastYellow else Color(0xFF2B2B2B)
