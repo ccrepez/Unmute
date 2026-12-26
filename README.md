@@ -72,7 +72,7 @@ navigation/   routes
 util/         speech captioner and small text helpers
 ```
 
-The app draws every screen 411 dp wide at the default font size (see `MainActivity`), so the layout looks the same on all phones. It does not follow the phone's font size setting; the caption screen has its own A− / A+.
+The app follows the phone's own display and font size settings. The caption screen also has its own A− / A+.
 
 ## Running it locally
 

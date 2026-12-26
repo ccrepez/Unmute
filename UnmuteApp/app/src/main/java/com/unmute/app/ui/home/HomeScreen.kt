@@ -587,8 +587,6 @@ private fun ClassroomSearchFilterBar(
                     "Cari nama kelas atau kode matkul",
                     color = UnmuteMuted.copy(alpha = 0.7f),
                     fontSize = 14.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             },
             leadingIcon = {
