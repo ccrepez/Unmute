@@ -21,10 +21,12 @@ const router = Router();
 router.get("/sessions/:id/questions", requireAuth, async (req, res) => {
   const sessionId = String(req.params.id);
 
-  // 1. Cari sesi di PostgreSQL, sekalian ambil id dosen kelasnya.
+  // 1. Cari sesi di PostgreSQL, sekalian ambil id dosen dan daftar mahasiswa kelasnya.
   const session = await prisma.session.findUnique({
     where: { id: sessionId },
-    include: { classroom: { select: { lecturerId: true } } },
+    include: {
+      classroom: { select: { lecturerId: true, enrollments: { select: { userId: true } } } },
+    },
   });
   if (!session) {
     // 404 = tidak ditemukan
@@ -32,19 +34,14 @@ router.get("/sessions/:id/questions", requireAuth, async (req, res) => {
     return;
   }
 
-  // 2. Dosen kelas ini boleh langsung. Selain dosen, harus terdaftar di kelasnya.
-  const isLecturer = session.classroom.lecturerId === req.userId;
-  if (!isLecturer) {
-    const enrollment = await prisma.enrollment.findUnique({
-      where: {
-        classroomId_userId: { classroomId: session.classroomId, userId: req.userId! },
-      },
-    });
-    if (!enrollment) {
-      // 403 = tidak punya akses
-      res.status(403).json({ data: null, message: "Kamu bukan anggota kelas ini" });
-      return;
-    }
+  // 2. Hanya dosen kelas ini dan mahasiswa yang terdaftar yang boleh melihat.
+  const { lecturerId, enrollments } = session.classroom;
+  const isLecturer = lecturerId === req.userId;
+  const isStudent = enrollments.some((enrollment) => enrollment.userId === req.userId);
+  if (!isLecturer && !isStudent) {
+    // 403 = tidak punya akses
+    res.status(403).json({ data: null, message: "Kamu bukan anggota kelas ini" });
+    return;
   }
 
   // 3. Pertanyaan baru bisa dilihat setelah sesi berakhir.
