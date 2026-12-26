@@ -157,8 +157,6 @@ fun CaptionLiveScreen(
     when (state.phase) {
         SessionPhase.ENDED -> SessionEndedContent(
             title = state.title,
-            subtitle = state.subtitle,
-            captionCount = state.captions.size,
             onOpenNotes = onOpenNotes,
             onBack = onBack,
         )

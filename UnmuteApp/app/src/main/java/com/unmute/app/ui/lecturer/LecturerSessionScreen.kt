@@ -129,8 +129,6 @@ fun LecturerSessionScreen(
     if (state.ended) {
         SessionEndedContent(
             title = state.sessionTitle,
-            subtitle = classroomName,
-            captionCount = state.sentCount,
             onOpenNotes = { onOpenNotes(state.sessionId) },
             onBack = onBack,
         )

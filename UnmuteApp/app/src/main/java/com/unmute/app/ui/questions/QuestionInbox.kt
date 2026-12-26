@@ -181,13 +181,20 @@ private fun QuestionList(
             CountChip(state.unansweredCount)
         }
         Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Info, contentDescription = null, tint = UnmuteMuted, modifier = Modifier.size(14.dp))
+        Row(verticalAlignment = Alignment.Top) {
+            Icon(
+                Icons.Outlined.Info,
+                contentDescription = null,
+                tint = UnmuteMuted,
+                modifier = Modifier.padding(top = 1.dp).size(14.dp),
+            )
             Spacer(Modifier.width(6.dp))
             Text(
                 "Tekan Jawab lalu bicara. Ucapanmu dikirim sebagai jawaban ke mahasiswa.",
                 color = UnmuteMuted,
                 fontSize = 12.sp,
+                lineHeight = 17.sp,
+                modifier = Modifier.weight(1f),
             )
         }
         state.error?.let {

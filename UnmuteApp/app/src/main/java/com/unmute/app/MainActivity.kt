@@ -1,6 +1,8 @@
 package com.unmute.app
 
+import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,6 +16,17 @@ class MainActivity : ComponentActivity() {
 
     private val localNetworkPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    /**
+     * Makes every screen DESIGN_WIDTH_DP wide with the default font size, so the layout looks the same
+     * on all phones. Done here (not in Compose) so dialogs and bottom sheets follow it too.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        val config = Configuration(newBase.resources.configuration)
+        config.densityDpi = config.densityDpi * config.smallestScreenWidthDp / DESIGN_WIDTH_DP
+        config.fontScale = 1f
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +46,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
+        const val DESIGN_WIDTH_DP = 411
         const val LOCAL_NETWORK_SDK = 37
         const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
     }

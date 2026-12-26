@@ -62,8 +62,6 @@ private val StatusBackground = Brush.verticalGradient(listOf(UnmuteLavenderTop, 
 @Composable
 fun SessionEndedContent(
     title: String,
-    subtitle: String,
-    captionCount: Int,
     onOpenNotes: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -76,13 +74,6 @@ fun SessionEndedContent(
         details = {
             if (title.isNotBlank()) {
                 Text(title, color = UnmuteMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
-            }
-            val meta = listOfNotNull(
-                subtitle.takeIf { it.isNotBlank() },
-                if (captionCount > 0) "$captionCount kalimat tercatat" else null,
-            ).joinToString(" · ")
-            if (meta.isNotBlank()) {
-                Text(meta, color = UnmuteMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
             }
             Spacer(Modifier.height(24.dp))
             PreparingCard()
