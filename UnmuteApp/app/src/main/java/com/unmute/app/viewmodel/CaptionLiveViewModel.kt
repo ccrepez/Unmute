@@ -12,6 +12,7 @@ import com.unmute.app.data.repository.QuestionRepository
 import com.unmute.app.model.AnswerStatus
 import com.unmute.app.model.Caption
 import com.unmute.app.model.LiveQuestion
+import com.unmute.app.model.SessionStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -116,18 +117,16 @@ sealed interface JoinDecision {
 
 /** Opening a second live session is blocked only while the one already joined is still live. */
 object LiveSessionGuard {
-    private const val LIVE = "LIVE"
-
     fun decide(
         sessionId: String,
-        sessionStatus: String?,
+        sessionStatus: SessionStatus?,
         active: ActiveLiveSession?,
-        activeStatus: String?,
+        activeStatus: SessionStatus?,
     ): JoinDecision = when {
         active == null -> JoinDecision.Allow
         active.sessionId == sessionId -> JoinDecision.Allow
-        sessionStatus != LIVE -> JoinDecision.Allow
-        activeStatus != LIVE -> JoinDecision.Allow
+        sessionStatus != SessionStatus.LIVE -> JoinDecision.Allow
+        activeStatus != SessionStatus.LIVE -> JoinDecision.Allow
         else -> JoinDecision.Blocked(active)
     }
 }
@@ -182,7 +181,7 @@ class CaptionLiveViewModel(
                         rememberActiveSession(SessionPhase.NOT_FOUND)
                         return@collect
                     }
-                    val phase = if (session.status == STATUS_ENDED) SessionPhase.ENDED else SessionPhase.LIVE
+                    val phase = if (session.status == SessionStatus.ENDED) SessionPhase.ENDED else SessionPhase.LIVE
                     _uiState.update {
                         it.copy(
                             title = session.title,
@@ -321,9 +320,5 @@ class CaptionLiveViewModel(
                     }
                 }
         }
-    }
-
-    companion object {
-        private const val STATUS_ENDED = "ENDED"
     }
 }

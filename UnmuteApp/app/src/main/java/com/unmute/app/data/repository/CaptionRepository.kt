@@ -1,9 +1,11 @@
 package com.unmute.app.data.repository
 
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.unmute.app.model.Caption
 import com.unmute.app.model.LiveSession
+import com.unmute.app.model.SessionStatus
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -35,9 +37,9 @@ class CaptionRepository(
     }
 
     /** One-shot read of a session's status: null when the session does not exist. */
-    suspend fun fetchSessionStatus(sessionId: String): String? {
+    suspend fun fetchSessionStatus(sessionId: String): SessionStatus? {
         val snapshot = db.collection("sessions").document(sessionId).get().await()
-        return if (snapshot.exists()) snapshot.getString("status") ?: "LIVE" else null
+        return if (snapshot.exists()) snapshot.sessionStatus() else null
     }
 
     fun observeSession(sessionId: String): Flow<LiveSession?> = callbackFlow {
@@ -53,7 +55,7 @@ class CaptionRepository(
                 val session = snapshot.takeIf { it.exists() }?.let {
                     LiveSession(
                         title = it.getString("title") ?: "",
-                        status = it.getString("status") ?: "LIVE",
+                        status = it.sessionStatus(),
                         classroomId = it.getString("classroomId") ?: "",
                         liveText = it.getString("liveText") ?: "",
                     )
@@ -62,4 +64,7 @@ class CaptionRepository(
             }
         awaitClose { registration.remove() }
     }
+
+    private fun DocumentSnapshot.sessionStatus() =
+        if (getString("status") == SessionStatus.ENDED.name) SessionStatus.ENDED else SessionStatus.LIVE
 }

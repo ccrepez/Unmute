@@ -1,6 +1,7 @@
 package com.unmute.app.viewmodel
 
 import com.unmute.app.data.repository.ActiveLiveSession
+import com.unmute.app.model.SessionStatus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -10,31 +11,31 @@ class LiveSessionGuardTest {
 
     @Test
     fun allowsWhenStudentIsNotFollowingAnySession() {
-        assertEquals(JoinDecision.Allow, LiveSessionGuard.decide("b", "LIVE", null, null))
+        assertEquals(JoinDecision.Allow, LiveSessionGuard.decide("b", SessionStatus.LIVE, null, null))
     }
 
     @Test
     fun allowsReopeningTheSameSession() {
-        assertEquals(JoinDecision.Allow, LiveSessionGuard.decide("a", "LIVE", other, "LIVE"))
+        assertEquals(JoinDecision.Allow, LiveSessionGuard.decide("a", SessionStatus.LIVE, other, SessionStatus.LIVE))
     }
 
     @Test
     fun blocksASecondLiveSessionWhileTheFirstIsStillLive() {
-        assertEquals(JoinDecision.Blocked(other), LiveSessionGuard.decide("b", "LIVE", other, "LIVE"))
+        assertEquals(JoinDecision.Blocked(other), LiveSessionGuard.decide("b", SessionStatus.LIVE, other, SessionStatus.LIVE))
     }
 
     @Test
     fun allowsWhenTheEarlierSessionHasEnded() {
-        assertEquals(JoinDecision.Allow, LiveSessionGuard.decide("b", "LIVE", other, "ENDED"))
+        assertEquals(JoinDecision.Allow, LiveSessionGuard.decide("b", SessionStatus.LIVE, other, SessionStatus.ENDED))
     }
 
     @Test
     fun allowsWhenTheEarlierSessionNoLongerExists() {
-        assertEquals(JoinDecision.Allow, LiveSessionGuard.decide("b", "LIVE", other, null))
+        assertEquals(JoinDecision.Allow, LiveSessionGuard.decide("b", SessionStatus.LIVE, other, null))
     }
 
     @Test
     fun allowsReadingAnEndedSessionEvenWhileFollowingAnother() {
-        assertEquals(JoinDecision.Allow, LiveSessionGuard.decide("b", "ENDED", other, "LIVE"))
+        assertEquals(JoinDecision.Allow, LiveSessionGuard.decide("b", SessionStatus.ENDED, other, SessionStatus.LIVE))
     }
 }
