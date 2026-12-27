@@ -7,6 +7,7 @@ export interface ClassroomSummaryResponse {
   lecturerName: string;
   liveSessionId: string | null;
   latestActivityAt: string | null;
+  memberCount: number;
 }
 
 export interface ClassroomSessionResponse {
@@ -52,6 +53,7 @@ export interface ClassroomSummaryRecord {
   name: string;
   courseCode: string;
   lecturer: { name: string };
+  _count: { enrollments: number };
   enrollments: { joinedAt: Date }[];
   sessions: { id: string; status: SessionStatus; startedAt: Date }[];
 }
@@ -85,6 +87,7 @@ export function toClassroomSummaryResponse(classroom: ClassroomSummaryRecord): C
     lecturerName: classroom.lecturer.name,
     liveSessionId: liveSession?.id ?? null,
     latestActivityAt: latestActivityAt ? latestActivityAt.toISOString() : null,
+    memberCount: classroom._count.enrollments,
   };
 }
 

@@ -102,6 +102,7 @@ fun UnmuteNavHost() {
             ProfileScreen(
                 onBack = { navController.popBackStack() },
                 onLoggedOut = { navController.popBackStack<HomeRoute>(inclusive = false) },
+                onOpenMicCheck = { navController.navigate(SpeechTestRoute) },
             )
         }
         composable<ClassroomDetailRoute> { entry ->

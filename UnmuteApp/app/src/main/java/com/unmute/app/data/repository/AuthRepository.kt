@@ -67,6 +67,15 @@ class AuthRepository(
         CurrentUserStore.set(null)
     }
 
+    suspend fun sendPasswordReset(email: String): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            auth.sendPasswordResetEmail(email).await()
+            Unit
+        }.recoverCatching { e ->
+            throw Exception(firebaseMessage(e))
+        }
+    }
+
     private suspend fun fetchProfile(): Result<UserProfile> = runCatching {
         val response = api.getProfile()
         response.data ?: error(response.message.ifBlank { "Profil tidak ditemukan" })
