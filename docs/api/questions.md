@@ -110,6 +110,7 @@ Kalau sesi tidak punya pertanyaan, `data` berisi array kosong `[]`.
 
 | Status | Kapan | `message` |
 |---|---|---|
+| 400 | Format `id` bukan UUID | `ID sesi tidak valid` |
 | 403 | Bukan dosen pemilik kelas dan tidak terdaftar di kelas | `Kamu bukan anggota kelas ini` |
 | 404 | Sesi tidak ada | `Sesi tidak ditemukan` |
 | 409 | Sesi masih LIVE | `Sesi masih berjalan, pertanyaan belum direkap` |
