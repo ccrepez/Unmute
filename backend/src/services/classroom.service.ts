@@ -32,6 +32,7 @@ export const classroomService = {
       orderBy: { name: 'asc' },
       include: {
         lecturer: { select: { name: true } },
+        _count: { select: { enrollments: true } },
         enrollments: {
           where: { userId },
           take: 1,
