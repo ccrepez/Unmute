@@ -1,6 +1,6 @@
 package com.unmute.app.model
 
-/** WAITING: not answered yet. ANSWERING: lecturer pressed Jawab. ANSWERED: done. */
+/** WAITING: belum dijawab. ANSWERING: dosen sedang menjawab. ANSWERED: selesai. */
 enum class AnswerStatus { WAITING, ANSWERING, ANSWERED }
 
 data class LiveQuestion(
@@ -12,7 +12,6 @@ data class LiveQuestion(
     val createdAtMillis: Long?,
     val answerStartedAtMillis: Long? = null,
     val answeredAtMillis: Long? = null,
-    /** Saved by the lecturer's phone when they press Selesai menjawab. */
     val savedAnswerText: String = "",
 ) {
     val answerStatus: AnswerStatus
@@ -22,10 +21,7 @@ data class LiveQuestion(
             else -> AnswerStatus.WAITING
         }
 
-    /**
-     * The answer to show in the chat. Once the lecturer pressed Selesai menjawab it is the saved text.
-     * Before that it is the captions written since Jawab, plus [liveText] (the sentence still being said).
-     */
+    /** Jawaban untuk chat: teks tersimpan, atau caption sejak dosen mulai menjawab. */
     fun answerText(captions: List<Caption>, liveText: String = ""): String {
         if (savedAnswerText.isNotBlank()) return savedAnswerText.trim()
         val start = answerStartedAtMillis ?: return ""

@@ -99,6 +99,7 @@ import com.unmute.app.viewmodel.SessionPhase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** Kumpulan warna layar caption, untuk mode biasa dan kontras tinggi. */
 private data class CaptionPalette(
     val background: Brush,
     val card: Color,
@@ -135,6 +136,7 @@ private val ContrastPalette = CaptionPalette(
     isHighContrast = true,
 )
 
+/** Layar utama caption. Memilih tampilan sesuai keadaan sesi. */
 @Composable
 fun CaptionLiveScreen(
     sessionId: String,
@@ -197,6 +199,7 @@ fun CaptionLiveScreen(
     }
 }
 
+/** Isi layar saat sesi live: header, pengatur, caption, dan kolom pertanyaan. */
 @Composable
 private fun LiveContent(
     state: CaptionLiveUiState,
@@ -291,6 +294,7 @@ private fun LiveContent(
     }
 }
 
+/** Bagian atas: tombol kembali, judul sesi, dan nama kelas. */
 @Composable
 private fun CaptionHeader(
     title: String,
@@ -332,6 +336,7 @@ private fun CaptionHeader(
     }
 }
 
+/** Label kecil LIVE. */
 @Composable
 private fun LiveBadge(highContrast: Boolean) {
     val container = if (highContrast) Color.White else LiveRed
@@ -354,6 +359,7 @@ private fun LiveBadge(highContrast: Boolean) {
     }
 }
 
+/** Tombol ukuran huruf dan kontras tinggi. */
 @Composable
 private fun CaptionControls(
     fontSizeSp: Int,
@@ -399,6 +405,7 @@ private fun CaptionControls(
     }
 }
 
+/** Satu tombol untuk memperkecil atau memperbesar huruf. */
 @Composable
 private fun FontButton(
     label: String,
@@ -428,6 +435,7 @@ private fun FontButton(
     }
 }
 
+/** Kotak tempat caption ditampilkan. */
 @Composable
 private fun CaptionCard(state: CaptionLiveUiState, palette: CaptionPalette) {
     val shape = RoundedCornerShape(22.dp)
@@ -464,6 +472,7 @@ private fun CaptionCard(state: CaptionLiveUiState, palette: CaptionPalette) {
     }
 }
 
+/** Tampilan saat belum ada caption. */
 @Composable
 private fun EmptyCaption(icon: ImageVector, title: String, body: String, palette: CaptionPalette) {
     Column(
@@ -489,6 +498,7 @@ private fun EmptyCaption(icon: ImageVector, title: String, body: String, palette
     }
 }
 
+/** Menampilkan caption sebagai satu paragraf yang menggulir otomatis. */
 @Composable
 private fun CaptionParagraph(paragraph: CaptionParagraphText, fontSizeSp: Int, palette: CaptionPalette) {
     val scrollState = rememberScrollState()
@@ -559,6 +569,7 @@ private fun CaptionParagraph(paragraph: CaptionParagraphText, fontSizeSp: Int, p
     }
 }
 
+/** Pesan singkat berhasil atau gagal mengirim pertanyaan. */
 @Composable
 private fun QuestionToast(message: QuestionMessage) {
     Row(
@@ -579,6 +590,7 @@ private fun QuestionToast(message: QuestionMessage) {
     }
 }
 
+/** Kolom ketik dan tombol kirim pertanyaan. */
 @Composable
 private fun QuestionInputBar(
     draft: String,
@@ -681,6 +693,7 @@ private fun QuestionInputBar(
     }
 }
 
+/** Mengatur warna ikon status bar agar tetap terbaca. */
 @Composable
 private fun LightStatusBarIcons(enabled: Boolean) {
     val view = LocalView.current

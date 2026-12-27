@@ -77,6 +77,7 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
 
+/** Fitur pertanyaan di HP dosen: tombol berangka dan daftar pertanyaan. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuestionInbox(
@@ -109,6 +110,7 @@ fun QuestionInbox(
     }
 }
 
+/** Tombol dengan jumlah pertanyaan yang belum dijawab. */
 @Composable
 private fun QuestionBadgeButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
@@ -154,6 +156,7 @@ private fun QuestionBadgeButton(count: Int, onClick: () -> Unit, modifier: Modif
     }
 }
 
+/** Daftar semua pertanyaan mahasiswa. */
 @Composable
 private fun QuestionList(
     state: QuestionInboxUiState,
@@ -247,6 +250,7 @@ private fun QuestionList(
     }
 }
 
+/** Label kecil berisi angka. */
 @Composable
 private fun CountChip(count: Int) {
     val done = count == 0
@@ -273,6 +277,7 @@ private fun CountChip(count: Int) {
     }
 }
 
+/** Satu kartu pertanyaan beserta tombol Jawab atau Selesai. */
 @Composable
 private fun QuestionCard(
     question: LiveQuestion,
@@ -376,7 +381,7 @@ private fun QuestionCard(
     }
 }
 
-/** Small rounded label for a question: Menunggu, Sedang dijawab or Dijawab. Also used on the student side. */
+/** Label status: Menunggu, Sedang dijawab, atau Dijawab. Dipakai juga di sisi mahasiswa. */
 @Composable
 internal fun AnswerStatusPill(status: AnswerStatus) {
     when (status) {
@@ -386,6 +391,7 @@ internal fun AnswerStatusPill(status: AnswerStatus) {
     }
 }
 
+/** Bentuk dasar label status. */
 @Composable
 private fun Pill(icon: ImageVector, text: String, background: Color, content: Color) {
     Row(
@@ -401,6 +407,7 @@ private fun Pill(icon: ImageVector, text: String, background: Color, content: Co
     }
 }
 
+/** Tombol kecil berwarna lembut, bisa menampilkan loading. */
 @Composable
 private fun SoftButton(text: String, isLoading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Button(
@@ -433,6 +440,7 @@ private val AvatarColors = listOf(
     Color(0xFFEFE3FB) to Color(0xFF7A45B8),
 )
 
+/** Lingkaran berisi inisial nama. */
 @Composable
 private fun Avatar(name: String) {
     val (bg, fg) = AvatarColors[(name.hashCode() and Int.MAX_VALUE) % AvatarColors.size]
@@ -447,6 +455,7 @@ private fun Avatar(name: String) {
     }
 }
 
+/** Tampilan saat belum ada pertanyaan. */
 @Composable
 private fun EmptyQuestions() {
     Column(
@@ -473,6 +482,7 @@ private fun EmptyQuestions() {
 
 private val clockFormat = SimpleDateFormat("HH:mm", Locale.forLanguageTag("id-ID"))
 
+/** Teks waktu pertanyaan dikirim. */
 private fun timeLabel(createdAtMillis: Long?, now: Long): String {
     val relative = relativeTime(createdAtMillis, now)
     return if (createdAtMillis == null) relative else "${clockFormat.format(Date(createdAtMillis))} · $relative"

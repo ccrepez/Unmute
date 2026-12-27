@@ -1,7 +1,6 @@
 package com.unmute.app.util
 
-/** Small text helpers shared by the question screens. */
-
+/** Mengambil inisial dari nama. */
 fun initialsOf(name: String): String {
     val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
     return when {
@@ -11,6 +10,7 @@ fun initialsOf(name: String): String {
     }
 }
 
+/** Mengubah waktu menjadi teks seperti "2 menit lalu". */
 fun relativeTime(createdAtMillis: Long?, nowMillis: Long): String {
     if (createdAtMillis == null) return "baru saja"
     val minutes = ((nowMillis - createdAtMillis) / 60_000L).coerceAtLeast(0)

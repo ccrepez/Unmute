@@ -14,7 +14,7 @@ import kotlinx.coroutines.tasks.await
 class CaptionRepository(
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance(),
 ) {
-
+    /** Mendengarkan daftar caption secara langsung, urut sesuai nomor. */
     fun observeCaptions(sessionId: String): Flow<List<Caption>> = callbackFlow {
         val registration = db.collection("sessions").document(sessionId)
             .collection("captions")
@@ -36,12 +36,13 @@ class CaptionRepository(
         awaitClose { registration.remove() }
     }
 
-    /** One-shot read of a session's status: null when the session does not exist. */
+    /** Membaca status sesi satu kali, null kalau sesinya tidak ada. */
     suspend fun fetchSessionStatus(sessionId: String): SessionStatus? {
         val snapshot = db.collection("sessions").document(sessionId).get().await()
         return if (snapshot.exists()) snapshot.sessionStatus() else null
     }
 
+    /** Mendengarkan data sesi: judul, status, dan kalimat yang sedang diucapkan. */
     fun observeSession(sessionId: String): Flow<LiveSession?> = callbackFlow {
         val registration = db.collection("sessions").document(sessionId)
             .addSnapshotListener { snapshot, error ->
@@ -65,6 +66,7 @@ class CaptionRepository(
         awaitClose { registration.remove() }
     }
 
+    /** Mengubah teks status dari Firestore menjadi enum. */
     private fun DocumentSnapshot.sessionStatus() =
         if (getString("status") == SessionStatus.ENDED.name) SessionStatus.ENDED else SessionStatus.LIVE
 }

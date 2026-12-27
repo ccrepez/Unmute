@@ -50,15 +50,9 @@ import com.unmute.app.ui.theme.UnmuteMuted
 import com.unmute.app.ui.theme.UnmutePurple
 import com.unmute.app.ui.theme.UnmutePurpleSoft
 
-/*
- * The screens shown on the caption route instead of live captions:
- * - SessionEndedContent: the lecturer ended the session.
- * - SessionConflictContent: the student already follows another live session.
- * - SessionNotFoundContent: the session does not exist.
- */
-
 private val StatusBackground = Brush.verticalGradient(listOf(UnmuteLavenderTop, UnmuteLavenderBottom, Color.White))
 
+/** Layar saat dosen sudah mengakhiri sesi. */
 @Composable
 fun SessionEndedContent(
     title: String,
@@ -84,6 +78,7 @@ fun SessionEndedContent(
     )
 }
 
+/** Layar saat mahasiswa masih mengikuti sesi live lain. */
 @Composable
 fun SessionConflictContent(
     activeClassroomName: String,
@@ -129,6 +124,7 @@ fun SessionConflictContent(
     )
 }
 
+/** Layar saat sesi tidak ditemukan. */
 @Composable
 fun SessionNotFoundContent(onBack: () -> Unit) {
     Column(
@@ -170,7 +166,7 @@ fun SessionNotFoundContent(onBack: () -> Unit) {
     }
 }
 
-/** Shared frame: back arrow, a round icon and heading in the middle, buttons at the bottom. */
+/** Kerangka bersama untuk ketiga layar status. */
 @Composable
 private fun StatusLayout(
     icon: ImageVector,
@@ -225,6 +221,7 @@ private fun StatusLayout(
     }
 }
 
+/** Tombol utama berwarna ungu. */
 @Composable
 private fun PrimaryButton(text: String, onClick: () -> Unit) {
     Button(
@@ -239,6 +236,7 @@ private fun PrimaryButton(text: String, onClick: () -> Unit) {
     }
 }
 
+/** Kartu loading selagi ringkasan disiapkan. */
 @Composable
 private fun PreparingCard() {
     val shape = RoundedCornerShape(18.dp)

@@ -21,13 +21,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
-// ---------------------------------------------------------------------------------------------
-// State
-// ---------------------------------------------------------------------------------------------
-
-/** LOADING → LIVE → ENDED. NOT_FOUND: no such session. BLOCKED: student already follows another live session. */
+/** Keadaan layar: memuat, live, berakhir, tidak ditemukan, atau diblokir. */
 enum class SessionPhase { LOADING, LIVE, ENDED, NOT_FOUND, BLOCKED }
 
+/** Semua data yang dibutuhkan layar caption. */
 data class CaptionLiveUiState(
     val phase: SessionPhase = SessionPhase.LOADING,
     val title: String = "",
@@ -64,10 +61,13 @@ data class CaptionLiveUiState(
     val canDecreaseFont: Boolean get() = fontSizeSp > MIN_FONT_SP
     val canIncreaseFont: Boolean get() = fontSizeSp < MAX_FONT_SP
 
+    /** Memperbesar huruf sampai batas maksimal. */
     fun withLargerFont() = copy(fontSizeSp = (fontSizeSp + FONT_STEP_SP).coerceAtMost(MAX_FONT_SP))
 
+    /** Memperkecil huruf sampai batas minimal. */
     fun withSmallerFont() = copy(fontSizeSp = (fontSizeSp - FONT_STEP_SP).coerceAtLeast(MIN_FONT_SP))
 
+    /** Memakai pengaturan tampilan yang tersimpan. */
     fun withDisplaySettings(settings: CaptionDisplaySettings) = copy(
         fontSizeSp = settings.fontSizeSp.coerceIn(MIN_FONT_SP, MAX_FONT_SP),
         highContrast = settings.highContrast,
@@ -82,7 +82,6 @@ data class CaptionLiveUiState(
     }
 }
 
-/** All finished captions joined into one paragraph, plus the words still being spoken at the end. */
 data class CaptionParagraphText(
     val finalText: String,
     val liveText: String,
@@ -90,6 +89,7 @@ data class CaptionParagraphText(
     val isEmpty: Boolean get() = finalText.isEmpty() && liveText.isEmpty()
 
     companion object {
+        /** Menggabungkan semua caption menjadi satu paragraf, ditambah kalimat yang sedang diucapkan. */
         fun from(captions: List<Caption>, liveText: String): CaptionParagraphText {
             val finalText = captions.map { it.text.trim() }.filter { it.isNotEmpty() }.joinToString(" ")
             val live = liveText.trim()
@@ -103,20 +103,16 @@ data class CaptionParagraphText(
 
 data class QuestionMessage(val text: String, val isError: Boolean)
 
-/** One question of the student and the lecturer's answer so far. */
+/** Satu pertanyaan beserta jawaban dosen sejauh ini. */
 data class QuestionThread(val question: LiveQuestion, val answerText: String)
-
-// ---------------------------------------------------------------------------------------------
-// One live session per student
-// ---------------------------------------------------------------------------------------------
 
 sealed interface JoinDecision {
     data object Allow : JoinDecision
     data class Blocked(val activeSession: ActiveLiveSession) : JoinDecision
 }
 
-/** Opening a second live session is blocked only while the one already joined is still live. */
 object LiveSessionGuard {
+    /** Sesi live kedua diblokir selama sesi yang pertama masih live. */
     fun decide(
         sessionId: String,
         sessionStatus: SessionStatus?,
@@ -131,10 +127,7 @@ object LiveSessionGuard {
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// ViewModel
-// ---------------------------------------------------------------------------------------------
-
+/** Mengatur logika layar caption mahasiswa. */
 class CaptionLiveViewModel(
     private val sessionId: String,
     private val repository: CaptionRepository = CaptionRepository(),
@@ -143,7 +136,6 @@ class CaptionLiveViewModel(
     private val preferences: CaptionPreferences? = null,
     private val activeSessionStore: ActiveLiveSessionStore? = null,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(initialState())
     val uiState: StateFlow<CaptionLiveUiState> = _uiState.asStateFlow()
 
@@ -161,8 +153,7 @@ class CaptionLiveViewModel(
         }
     }
 
-    // --- Listening to the session ------------------------------------------------------------
-
+    /** Mendengarkan caption dan status sesi dari Firestore secara langsung. */
     private fun startObserving() {
         if (observing) return
         observing = true
@@ -195,6 +186,7 @@ class CaptionLiveViewModel(
         }
     }
 
+    /** Mengambil nama dan kode kelas dari Express. */
     private fun loadClassroom(classroomId: String) {
         if (classroomId.isBlank() || classroomId == loadedClassroomId) return
         loadedClassroomId = classroomId
@@ -206,8 +198,7 @@ class CaptionLiveViewModel(
         }
     }
 
-    // --- One live session per student --------------------------------------------------------
-
+    /** Mengecek apakah mahasiswa boleh masuk ke sesi ini. */
     private suspend fun checkJoin(): JoinDecision {
         val store = activeSessionStore ?: return JoinDecision.Allow
         val active = store.get()?.takeIf { it.sessionId != sessionId } ?: return JoinDecision.Allow
@@ -221,13 +212,14 @@ class CaptionLiveViewModel(
         }.getOrDefault(JoinDecision.Allow)
     }
 
-    /** Leave the live session the student was following and join this one instead. */
+    /** Meninggalkan sesi live sebelumnya, lalu masuk ke sesi ini. */
     fun switchToThisSession() {
         activeSessionStore?.clear()
         _uiState.update { it.copy(phase = SessionPhase.LOADING, blockedBy = null) }
         startObserving()
     }
 
+    /** Menyimpan atau menghapus catatan sesi live yang sedang diikuti. */
     private fun rememberActiveSession(phase: SessionPhase) {
         val store = activeSessionStore ?: return
         when (phase) {
@@ -238,30 +230,33 @@ class CaptionLiveViewModel(
         }
     }
 
-    // --- Font size and high contrast (remembered on the phone) -------------------------------
-
+    /** Keadaan awal layar, memakai ukuran huruf yang tersimpan. */
     private fun initialState(): CaptionLiveUiState {
         val saved = preferences?.load(CaptionLiveUiState.DEFAULT_FONT_SP) ?: return CaptionLiveUiState()
         return CaptionLiveUiState().withDisplaySettings(saved)
     }
 
+    /** Mengubah tampilan sekaligus menyimpan pilihannya di HP. */
     private fun updateDisplay(change: (CaptionLiveUiState) -> CaptionLiveUiState) {
         val updated = _uiState.updateAndGet(change)
         preferences?.save(CaptionDisplaySettings(updated.fontSizeSp, updated.highContrast))
     }
 
+    /** Tombol perbesar huruf. */
     fun increaseFont() = updateDisplay { it.withLargerFont() }
 
+    /** Tombol perkecil huruf. */
     fun decreaseFont() = updateDisplay { it.withSmallerFont() }
 
+    /** Menyalakan atau mematikan kontras tinggi. */
     fun toggleHighContrast() = updateDisplay { it.copy(highContrast = !it.highContrast) }
 
-    // --- Sending a question ------------------------------------------------------------------
-
+    /** Menyimpan ketikan pertanyaan, dibatasi panjang maksimal. */
     fun onQuestionChange(text: String) = _uiState.update {
         it.copy(questionDraft = text.take(CaptionLiveUiState.MAX_QUESTION_LENGTH))
     }
 
+    /** Mengirim pertanyaan ke dosen. Kalau gagal, ketikannya dikembalikan. */
     fun submitQuestion() {
         val state = _uiState.value
         if (!state.canSendQuestion) return
@@ -285,22 +280,26 @@ class CaptionLiveViewModel(
         }
     }
 
+    /** Menampilkan pesan singkat. */
     private fun showMessage(text: String, isError: Boolean) =
         _uiState.update { it.copy(questionMessage = QuestionMessage(text, isError)) }
 
+    /** Menghapus pesan setelah ditampilkan. */
     fun onQuestionMessageShown() = _uiState.update { it.copy(questionMessage = null) }
 
-    // --- My questions and their answer threads -----------------------------------------------
-
+    /** Membuka daftar pertanyaanku. */
     fun openMyQuestions() = _uiState.update { it.copy(showMyQuestions = true, openThreadId = null) }
 
+    /** Membuka obrolan satu pertanyaan. */
     fun openThread(questionId: String) = _uiState.update { it.copy(showMyQuestions = true, openThreadId = questionId) }
 
+    /** Kembali dari obrolan ke daftar. */
     fun backToMyQuestions() = _uiState.update { it.copy(openThreadId = null) }
 
+    /** Menutup panel pertanyaan. */
     fun closeMyQuestions() = _uiState.update { it.copy(showMyQuestions = false, openThreadId = null) }
 
-    /** Follows the student's own questions and opens a thread by itself when the lecturer starts answering it. */
+    /** Memantau pertanyaanku, obrolannya terbuka otomatis saat dosen mulai menjawab. */
     private fun observeMyQuestions() {
         val myId = questionRepository.currentAuthor()?.id ?: return
         val seenAnswering = mutableSetOf<String>()

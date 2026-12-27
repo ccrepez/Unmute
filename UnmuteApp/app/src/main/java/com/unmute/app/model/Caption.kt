@@ -5,6 +5,7 @@ data class Caption(
     val createdAtMillis: Long? = null,
 )
 
+/** Status sesi, di Firestore disimpan sebagai teks. */
 enum class SessionStatus { LIVE, ENDED }
 
 data class LiveSession(

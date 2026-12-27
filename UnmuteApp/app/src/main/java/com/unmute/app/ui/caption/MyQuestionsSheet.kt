@@ -59,7 +59,7 @@ import com.unmute.app.ui.theme.UnmutePurple
 import com.unmute.app.ui.theme.UnmutePurpleMist
 import com.unmute.app.viewmodel.QuestionThread
 
-/** Entry point above the question box: the student's own questions and how many are answered. */
+/** Tombol di atas kolom ketik: jumlah pertanyaanku dan yang sudah dijawab. */
 @Composable
 fun MyQuestionsPill(questions: List<LiveQuestion>, highContrast: Boolean, onClick: () -> Unit) {
     val answering = questions.any { it.answerStatus == AnswerStatus.ANSWERING }
@@ -90,6 +90,7 @@ fun MyQuestionsPill(questions: List<LiveQuestion>, highContrast: Boolean, onClic
     }
 }
 
+/** Panel dari bawah berisi daftar pertanyaanku atau obrolan jawabannya. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyQuestionsSheet(
@@ -120,6 +121,7 @@ fun MyQuestionsSheet(
     }
 }
 
+/** Daftar pertanyaan yang pernah dikirim. */
 @Composable
 private fun QuestionListContent(questions: List<LiveQuestion>, onOpenThread: (String) -> Unit) {
     Text("Pertanyaanku", color = UnmuteInk, fontSize = 20.sp, fontWeight = FontWeight.Bold)
@@ -182,6 +184,7 @@ private fun QuestionListContent(questions: List<LiveQuestion>, onOpenThread: (St
     }
 }
 
+/** Obrolan satu pertanyaan beserta jawaban dosen. */
 @Composable
 private fun ThreadContent(thread: QuestionThread, onBackToList: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -239,6 +242,7 @@ private fun ThreadContent(thread: QuestionThread, onBackToList: () -> Unit) {
     }
 }
 
+/** Satu gelembung chat. */
 @Composable
 private fun Bubble(
     label: String,
@@ -284,6 +288,7 @@ private fun Bubble(
     }
 }
 
+/** Titik berkedip tanda dosen sedang menjawab. */
 @Composable
 private fun PulsingDot() {
     val transition = rememberInfiniteTransition(label = "answeringDot")

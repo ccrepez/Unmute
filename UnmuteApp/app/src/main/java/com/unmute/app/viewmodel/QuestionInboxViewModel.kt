@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Data daftar pertanyaan di HP dosen. */
 data class QuestionInboxUiState(
     val questions: List<LiveQuestion> = emptyList(),
     val markingIds: Set<String> = emptySet(),
     val error: String? = null,
 ) {
-    /** Unanswered questions, with the one the lecturer is answering right now on top. */
     val unanswered: List<LiveQuestion>
         get() = questions.filter { !it.isAnswered }
             .sortedByDescending { it.answerStatus == AnswerStatus.ANSWERING }
@@ -26,11 +26,11 @@ data class QuestionInboxUiState(
     val unansweredCount: Int get() = unanswered.size
 }
 
+/** Mengatur logika daftar pertanyaan dosen. */
 class QuestionInboxViewModel(
     private val sessionId: String,
     private val repository: QuestionRepository = QuestionRepository(),
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(QuestionInboxUiState())
     val uiState: StateFlow<QuestionInboxUiState> = _uiState.asStateFlow()
 
@@ -44,6 +44,7 @@ class QuestionInboxViewModel(
         }
     }
 
+    /** Menandai pertanyaan sudah dijawab. */
     fun markAnswered(questionId: String) = runOn(questionId, "Gagal menandai pertanyaan") {
         if (_uiState.value.answering?.id == questionId) {
             repository.finishAnswering(sessionId, questionId)
@@ -52,15 +53,17 @@ class QuestionInboxViewModel(
         }
     }
 
-    /** Start answering out loud: what the lecturer says next becomes this question's answer. */
+    /** Mulai menjawab: ucapan dosen setelah ini menjadi jawabannya. */
     fun startAnswering(questionId: String) = runOn(questionId, "Gagal memulai menjawab") {
         repository.startAnswering(sessionId, questionId, previousQuestionId = _uiState.value.answering?.id)
     }
 
+    /** Selesai menjawab, jawabannya disimpan. */
     fun finishAnswering(questionId: String) = runOn(questionId, "Gagal menyelesaikan jawaban") {
         repository.finishAnswering(sessionId, questionId)
     }
 
+    /** Menjalankan aksi dengan loading, penanganan error, dan mencegah klik ganda. */
     private fun runOn(questionId: String, errorText: String, action: suspend () -> Unit) {
         if (questionId in _uiState.value.markingIds) return
         _uiState.update { it.copy(markingIds = it.markingIds + questionId) }

@@ -21,7 +21,7 @@ interface GeminiParsedResponse extends LectureNotesSummary {
 const activeGenerations = new Set<string>();
 
 async function readFirestoreTranscript(sessionId: string): Promise<string> {
-  // Questions the lecturer answered with the Jawab button appear right before their answer.
+  // Pertanyaan yang dijawab lewat tombol Jawab ditaruh tepat sebelum jawabannya.
   const captions = await readSessionCaptions(sessionId);
   const questions = await readQuestionsWithAnswers(sessionId, captions);
   return buildTranscriptWithAnswers(captions, questions);
