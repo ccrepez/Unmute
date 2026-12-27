@@ -2,7 +2,11 @@ import { NextFunction, Request, Response } from 'express';
 import { ApiResponse, ErrorResponse } from '../models/api.response';
 import { toUserProfileResponse, UserProfileResponse } from '../models/user.response';
 import { userService as service } from '../services/user.service';
-import { saveProfile as saveProfileSchema, updateProfile as updateProfileSchema } from '../validations/user.validation';
+import {
+  saveProfile as saveProfileSchema,
+  updateProfile as updateProfileSchema,
+  validateUcEmail,
+} from '../validations/user.validation';
 
 export async function saveProfile(req: Request, res: Response, next: NextFunction) {
   const input = saveProfileSchema.safeParse(req.body);
@@ -12,12 +16,17 @@ export async function saveProfile(req: Request, res: Response, next: NextFunctio
   }
 
   const { uid, email: tokenEmail } = req.firebase!;
-  const email = tokenEmail ?? input.data.email ?? '';
+  const email = (tokenEmail ?? input.data.email ?? '').trim().toLowerCase();
   if (!email) {
     return res.status(400).json({
       data: null,
       message: 'Email tidak ditemukan di akun Firebase',
     } satisfies ErrorResponse);
+  }
+
+  const emailError = validateUcEmail(email, input.data.role);
+  if (emailError) {
+    return res.status(400).json({ data: null, message: emailError } satisfies ErrorResponse);
   }
 
   try {
