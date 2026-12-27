@@ -118,12 +118,10 @@ object LiveSessionGuard {
         sessionStatus: SessionStatus?,
         active: ActiveLiveSession?,
         activeStatus: SessionStatus?,
-    ): JoinDecision = when {
-        active == null -> JoinDecision.Allow
-        active.sessionId == sessionId -> JoinDecision.Allow
-        sessionStatus != SessionStatus.LIVE -> JoinDecision.Allow
-        activeStatus != SessionStatus.LIVE -> JoinDecision.Allow
-        else -> JoinDecision.Blocked(active)
+    ): JoinDecision {
+        val bothLive = sessionStatus == SessionStatus.LIVE && activeStatus == SessionStatus.LIVE
+        val isOtherSession = active != null && active.sessionId != sessionId
+        return if (isOtherSession && bothLive) JoinDecision.Blocked(active) else JoinDecision.Allow
     }
 }
 
@@ -306,7 +304,7 @@ class CaptionLiveViewModel(
         var firstLoad = true
         viewModelScope.launch {
             questionRepository.observeQuestions(sessionId)
-                .catch { /* questions are optional on this screen; captions keep working */ }
+                .catch { /* Kalau pertanyaan gagal dimuat, caption tetap jalan. */ }
                 .collect { all ->
                     val mine = all.filter { it.studentId == myId }
                     val answeringNow = mine.filter { it.answerStatus == AnswerStatus.ANSWERING }.map { it.id }
