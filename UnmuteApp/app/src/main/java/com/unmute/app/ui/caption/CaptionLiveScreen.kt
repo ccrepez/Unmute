@@ -107,7 +107,6 @@ private data class CaptionPalette(
     val text: Color,
     val muted: Color,
     val accent: Color,
-    val chipBorder: Color,
     val liveText: Color,
     val isHighContrast: Boolean,
 )
@@ -119,7 +118,6 @@ private val LightPalette = CaptionPalette(
     text = UnmuteInk,
     muted = UnmuteMuted,
     accent = UnmutePurple,
-    chipBorder = UnmuteBorder,
     liveText = UnmutePurple.copy(alpha = 0.55f),
     isHighContrast = false,
 )
@@ -131,7 +129,6 @@ private val ContrastPalette = CaptionPalette(
     text = Color.White,
     muted = Color(0xFFD6D6D6),
     accent = ContrastYellow,
-    chipBorder = Color.White,
     liveText = ContrastYellow,
     isHighContrast = true,
 )
@@ -175,17 +172,7 @@ fun CaptionLiveScreen(
             )
         }
 
-        else -> LiveContent(
-            state = state,
-            onBack = onBack,
-            onDecreaseFont = viewModel::decreaseFont,
-            onIncreaseFont = viewModel::increaseFont,
-            onToggleContrast = viewModel::toggleHighContrast,
-            onDraftChange = viewModel::onQuestionChange,
-            onSend = viewModel::submitQuestion,
-            onMessageShown = viewModel::onQuestionMessageShown,
-            onOpenMyQuestions = viewModel::openMyQuestions,
-        )
+        else -> LiveContent(state, viewModel, onBack)
     }
 
     if (state.showMyQuestions && state.phase != SessionPhase.BLOCKED) {
@@ -201,26 +188,9 @@ fun CaptionLiveScreen(
 
 /** Isi layar saat sesi live: header, pengatur, caption, dan kolom pertanyaan. */
 @Composable
-private fun LiveContent(
-    state: CaptionLiveUiState,
-    onBack: () -> Unit,
-    onDecreaseFont: () -> Unit,
-    onIncreaseFont: () -> Unit,
-    onToggleContrast: () -> Unit,
-    onDraftChange: (String) -> Unit,
-    onSend: () -> Unit,
-    onMessageShown: () -> Unit,
-    onOpenMyQuestions: () -> Unit,
-) {
+private fun LiveContent(state: CaptionLiveUiState, viewModel: CaptionLiveViewModel, onBack: () -> Unit) {
     val palette = if (state.highContrast) ContrastPalette else LightPalette
     LightStatusBarIcons(enabled = !state.highContrast)
-
-    LaunchedEffect(state.questionMessage) {
-        if (state.questionMessage != null) {
-            delay(TOAST_DURATION_MS)
-            onMessageShown()
-        }
-    }
 
     Column(
         Modifier
@@ -230,23 +200,8 @@ private fun LiveContent(
             .navigationBarsPadding()
             .imePadding(),
     ) {
-        CaptionHeader(
-            title = state.title,
-            subtitle = state.subtitle,
-            isLoading = state.phase == SessionPhase.LOADING,
-            palette = palette,
-            onBack = onBack,
-        )
-
-        CaptionControls(
-            fontSizeSp = state.fontSizeSp,
-            canDecrease = state.canDecreaseFont,
-            canIncrease = state.canIncreaseFont,
-            palette = palette,
-            onDecrease = onDecreaseFont,
-            onIncrease = onIncreaseFont,
-            onToggleContrast = onToggleContrast,
-        )
+        CaptionHeader(state, palette, onBack)
+        CaptionControls(state, palette, viewModel)
 
         Box(
             Modifier
@@ -254,18 +209,15 @@ private fun LiveContent(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
         ) {
-            CaptionCard(state = state, palette = palette)
+            CaptionCard(state, palette)
 
-            androidx.compose.animation.AnimatedVisibility(
-                visible = state.questionMessage != null,
-                enter = fadeIn() + slideInVertically { -it },
-                exit = fadeOut() + slideOutVertically { -it },
+            QuestionToast(
+                message = state.questionMessage,
+                onShown = viewModel::onQuestionMessageShown,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 10.dp),
-            ) {
-                state.questionMessage?.let { QuestionToast(it) }
-            }
+            )
         }
 
         if (state.myQuestions.isNotEmpty()) {
@@ -277,32 +229,18 @@ private fun LiveContent(
                 MyQuestionsPill(
                     questions = state.myQuestions,
                     highContrast = state.highContrast,
-                    onClick = onOpenMyQuestions,
+                    onClick = viewModel::openMyQuestions,
                 )
             }
         }
 
-        QuestionInputBar(
-            draft = state.questionDraft,
-            canSend = state.canSendQuestion,
-            isSending = state.isSendingQuestion,
-            enabled = state.phase == SessionPhase.LIVE,
-            palette = palette,
-            onDraftChange = onDraftChange,
-            onSend = onSend,
-        )
+        QuestionInputBar(state, palette, viewModel)
     }
 }
 
 /** Bagian atas: tombol kembali, judul sesi, dan nama kelas. */
 @Composable
-private fun CaptionHeader(
-    title: String,
-    subtitle: String,
-    isLoading: Boolean,
-    palette: CaptionPalette,
-    onBack: () -> Unit,
-) {
+private fun CaptionHeader(state: CaptionLiveUiState, palette: CaptionPalette, onBack: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -311,9 +249,9 @@ private fun CaptionHeader(
     ) {
         UnmuteBackButton(onBack = onBack, tint = palette.text)
         Column(Modifier.weight(1f)) {
-            if (subtitle.isNotBlank()) {
+            if (state.subtitle.isNotBlank()) {
                 Text(
-                    subtitle,
+                    state.subtitle,
                     color = palette.muted,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
@@ -322,7 +260,7 @@ private fun CaptionHeader(
                 )
             }
             Text(
-                title.ifBlank { if (isLoading) "Memuat sesi…" else "Sesi Live" },
+                state.title.ifBlank { if (state.phase == SessionPhase.LOADING) "Memuat sesi…" else "Sesi Live" },
                 color = palette.text,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
@@ -361,15 +299,7 @@ private fun LiveBadge(highContrast: Boolean) {
 
 /** Tombol ukuran huruf dan kontras tinggi. */
 @Composable
-private fun CaptionControls(
-    fontSizeSp: Int,
-    canDecrease: Boolean,
-    canIncrease: Boolean,
-    palette: CaptionPalette,
-    onDecrease: () -> Unit,
-    onIncrease: () -> Unit,
-    onToggleContrast: () -> Unit,
-) {
+private fun CaptionControls(state: CaptionLiveUiState, palette: CaptionPalette, viewModel: CaptionLiveViewModel) {
     val highContrast = palette.isHighContrast
     Row(
         Modifier
@@ -377,14 +307,14 @@ private fun CaptionControls(
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FontButton("A−", "Perkecil huruf", canDecrease, palette, onDecrease)
+        FontButton("A−", "Perkecil huruf", state.canDecreaseFont, palette, viewModel::decreaseFont)
         Spacer(Modifier.width(6.dp))
-        FontButton("A+", "Perbesar huruf", canIncrease, palette, onIncrease)
+        FontButton("A+", "Perbesar huruf", state.canIncreaseFont, palette, viewModel::increaseFont)
         Spacer(Modifier.width(10.dp))
-        Text("$fontSizeSp sp", color = palette.muted, fontSize = 12.sp)
+        Text("${state.fontSizeSp} sp", color = palette.muted, fontSize = 12.sp)
         Spacer(Modifier.weight(1f))
         Surface(
-            onClick = onToggleContrast,
+            onClick = viewModel::toggleHighContrast,
             shape = CircleShape,
             color = if (highContrast) Color.White else Color.Transparent,
             contentColor = if (highContrast) Color.Black else palette.text,
@@ -419,7 +349,7 @@ private fun FontButton(
         enabled = enabled,
         shape = RoundedCornerShape(10.dp),
         color = Color.Transparent,
-        border = if (palette.isHighContrast) BorderStroke(1.dp, palette.chipBorder) else null,
+        border = if (palette.isHighContrast) BorderStroke(1.dp, palette.cardBorder) else null,
         modifier = Modifier
             .size(48.dp)
             .semantics { contentDescription = description },
@@ -503,11 +433,10 @@ private fun EmptyCaption(icon: ImageVector, title: String, body: String, palette
 private fun CaptionParagraph(paragraph: CaptionParagraphText, fontSizeSp: Int, palette: CaptionPalette) {
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
-    val liveColor = palette.liveText
-    val text = remember(paragraph, liveColor) {
+    val text = remember(paragraph, palette) {
         buildAnnotatedString {
             append(paragraph.finalText)
-            withStyle(SpanStyle(color = liveColor)) { append(paragraph.liveText) }
+            withStyle(SpanStyle(color = palette.liveText)) { append(paragraph.liveText) }
         }
     }
     val isFollowing by remember { derivedStateOf { scrollState.value <= FOLLOW_THRESHOLD_PX } }
@@ -521,8 +450,7 @@ private fun CaptionParagraph(paragraph: CaptionParagraphText, fontSizeSp: Int, p
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState, reverseScrolling = true)
-                .padding(horizontal = 18.dp)
-                .padding(top = 28.dp, bottom = 22.dp),
+                .padding(start = 18.dp, top = 28.dp, end = 18.dp, bottom = 22.dp),
             verticalArrangement = Arrangement.Bottom,
         ) {
             Text(
@@ -571,37 +499,48 @@ private fun CaptionParagraph(paragraph: CaptionParagraphText, fontSizeSp: Int, p
 
 /** Pesan singkat berhasil atau gagal mengirim pertanyaan. */
 @Composable
-private fun QuestionToast(message: QuestionMessage) {
-    Row(
-        Modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (message.isError) LiveRed else UnmuteToast)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun QuestionToast(message: QuestionMessage?, onShown: () -> Unit, modifier: Modifier) {
+    LaunchedEffect(message) {
+        if (message != null) {
+            delay(TOAST_DURATION_MS)
+            onShown()
+        }
+    }
+
+    AnimatedVisibility(
+        visible = message != null,
+        enter = fadeIn() + slideInVertically { -it },
+        exit = fadeOut() + slideOutVertically { -it },
+        modifier = modifier,
     ) {
-        Icon(
-            if (message.isError) Icons.Default.ErrorOutline else Icons.Default.CheckCircle,
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(message.text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        if (message != null) {
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (message.isError) LiveRed else UnmuteToast)
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    if (message.isError) Icons.Default.ErrorOutline else Icons.Default.CheckCircle,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(message.text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            }
+        }
     }
 }
 
 /** Kolom ketik dan tombol kirim pertanyaan. */
 @Composable
-private fun QuestionInputBar(
-    draft: String,
-    canSend: Boolean,
-    isSending: Boolean,
-    enabled: Boolean,
-    palette: CaptionPalette,
-    onDraftChange: (String) -> Unit,
-    onSend: () -> Unit,
-) {
+private fun QuestionInputBar(state: CaptionLiveUiState, palette: CaptionPalette, viewModel: CaptionLiveViewModel) {
+    val draft = state.questionDraft
+    val canSend = state.canSendQuestion
     val highContrast = palette.isHighContrast
+    val isTyping = draft.isNotEmpty() && !highContrast
     val sendColor by animateColorAsState(
         when {
             highContrast -> if (canSend) ContrastYellow else Color(0xFF2B2B2B)
@@ -619,14 +558,14 @@ private fun QuestionInputBar(
     Row(
         Modifier
             .fillMaxWidth()
-            .background(if (highContrast) Color.Black else Color.White)
+            .background(palette.card)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BasicTextField(
             value = draft,
-            onValueChange = onDraftChange,
-            enabled = enabled,
+            onValueChange = viewModel::onQuestionChange,
+            enabled = state.phase == SessionPhase.LIVE,
             maxLines = 3,
             textStyle = TextStyle(color = palette.text, fontSize = 14.sp),
             cursorBrush = SolidColor(palette.accent),
@@ -634,7 +573,7 @@ private fun QuestionInputBar(
                 capitalization = KeyboardCapitalization.Sentences,
                 imeAction = ImeAction.Send,
             ),
-            keyboardActions = KeyboardActions(onSend = { if (canSend) onSend() }),
+            keyboardActions = KeyboardActions(onSend = { if (canSend) viewModel.submitQuestion() }),
             modifier = Modifier
                 .weight(1f)
                 .heightIn(min = 44.dp)
@@ -644,12 +583,8 @@ private fun QuestionInputBar(
                     Modifier
                         .clip(RoundedCornerShape(22.dp))
                         .border(
-                            width = if (draft.isNotEmpty() && !highContrast) 1.5.dp else 1.dp,
-                            color = when {
-                                highContrast -> Color.White
-                                draft.isNotEmpty() -> UnmutePurple
-                                else -> UnmuteBorder
-                            },
+                            width = if (isTyping) 1.5.dp else 1.dp,
+                            color = if (isTyping) UnmutePurple else palette.cardBorder,
                             shape = RoundedCornerShape(22.dp),
                         )
                         .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -669,7 +604,7 @@ private fun QuestionInputBar(
         )
         Spacer(Modifier.width(10.dp))
         Button(
-            onClick = onSend,
+            onClick = viewModel::submitQuestion,
             enabled = canSend,
             shape = CircleShape,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
@@ -682,7 +617,7 @@ private fun QuestionInputBar(
             ),
             modifier = Modifier.height(44.dp),
         ) {
-            if (isSending) {
+            if (state.isSendingQuestion) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = sendContent)
             } else {
                 Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
